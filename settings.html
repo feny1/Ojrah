@@ -471,6 +471,91 @@
       </div>
 
       <!-- ======================================================== -->
+      <!-- SECTION 2.5: هوية المنشأة وإعدادات حصص الصيانة (جاهزية للشركات الأخرى) -->
+      <!-- ======================================================== -->
+      <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-8 border-r-4 border-r-masarat-gold">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+              <span>🏢</span>
+              <span>بيانات المنشأة وإعدادات حصة الزيت والسيفون</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              حفظ اسم وبيانات الشركة والحد الافتراضي لتغيير الزيت والسيفون في قاعدة البيانات لتسهيل تخصيص وتشغيل النظام لأي شركة تأجير سيارات
+            </p>
+          </div>
+          <a href="inventory.html" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 px-4 py-2 rounded-xl text-xs font-black transition-all">
+            🛢️ إدارة مخزون الزيت والسيفون
+          </a>
+        </div>
+
+        <form id="company-quota-form" class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الاسم المختصر للشركة (في الواجهة الرئيسية) <span class="text-rose-500">*</span></label>
+              <input type="text" id="company_name" required placeholder="مثال: مسارات" class="w-full border border-slate-200 rounded-xl p-3 font-black text-sm focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+            </div>
+
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الاسم الرسمي الكامل للمنشأة (يظهر في الفواتير والسندات والعقود) <span class="text-rose-500">*</span></label>
+              <input type="text" id="company_legal_name" required placeholder="مثال: مؤسسة مسارات لتأجير وتشغيل المركبات" class="w-full border border-slate-200 rounded-xl p-3 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">وصف النشاط الفرعي</label>
+              <input type="text" id="company_subtitle" placeholder="نظام إدارة وتشغيل أسطول المركبات" class="w-full border border-slate-200 rounded-xl p-3 font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم السجل التجاري</label>
+              <input type="text" id="company_cr_number" placeholder="اختياري" class="w-full border border-slate-200 rounded-xl p-3 font-mono font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم هاتف / جوال المنشأة</label>
+              <input type="text" id="company_phone" placeholder="اختياري" class="w-full border border-slate-200 rounded-xl p-3 font-mono font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+            </div>
+
+            <div class="lg:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">العنوان الوطني / المقر الرئيسي</label>
+              <input type="text" id="company_address" placeholder="المملكة العربية السعودية" class="w-full border border-slate-200 rounded-xl p-3 font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+            </div>
+          </div>
+
+          <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-black text-amber-950 flex items-center gap-2">
+              <span>🛢️</span>
+              <span>الإعدادات الافتراضية لحصة وأسعار احتساب الزيت والسيفون</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1.5">الحد الافتراضي لمرات تغيير الزيت والسيفون المشمولة لكل مركبة</label>
+                <input type="number" min="0" step="1" required id="default_oil_quota" value="3" class="w-full border border-amber-300 bg-white rounded-xl p-3 font-black text-base text-center focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">السعر الافتراضي لاحتساب الزيت في المديونية (ريال)</label>
+                <input type="number" min="0" step="0.01" id="default_oil_sale_price" value="85" class="w-full border border-slate-200 bg-white rounded-xl p-3 font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">السعر الافتراضي لاحتساب السيفون في المديونية (ريال)</label>
+                <input type="number" min="0" step="0.01" id="default_filter_sale_price" value="35" class="w-full border border-slate-200 bg-white rounded-xl p-3 font-bold text-sm text-center focus:outline-none focus:ring-2 focus:ring-masarat-gold">
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer pt-1">
+              <input type="checkbox" id="apply_quota_to_all_cars" class="w-4 h-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500">
+              <span class="text-xs font-bold text-amber-950">تعميم وتطبيق الحد الافتراضي الجديد على جميع المركبات المسجلة حالياً في النظام</span>
+            </label>
+          </div>
+
+          <div>
+            <button type="submit" id="save-company-quota-btn" class="bg-masarat-gold hover:bg-masarat-goldHover text-slate-950 px-7 py-3 rounded-xl font-black text-xs transition-all shadow-md cursor-pointer">
+              حفظ بيانات المنشأة وإعدادات حصة الصيانة ✓
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ======================================================== -->
       <!-- SECTION 3: إعدادات المؤسسة والفوترة -->
       <!-- ======================================================== -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 border-r-4 border-r-sky-500">
@@ -562,7 +647,7 @@
             <p class="text-xs text-slate-500 mt-1">تفريغ الكاش المحلي وتحديث Service Worker لتطبيق أحدث الميزات التشغيلية.</p>
           </div>
           <span class="bg-masarat-gold/20 text-masarat-dark border border-masarat-gold/40 text-xs px-3 py-1.5 rounded-xl font-black">
-            نظام مسارات v2.1.0
+            نظام مسارات v2.2.0
           </span>
         </div>
         
@@ -1324,9 +1409,61 @@
         if (data.auto_recurring_enabled !== undefined) {
           autoRecurringSelect.value = data.auto_recurring_enabled;
         }
+        if (document.getElementById("company_name")) {
+          document.getElementById("company_name").value = data.company_name || "مسارات";
+          document.getElementById("company_legal_name").value = data.company_legal_name || "مؤسسة مسارات لتأجير وتشغيل المركبات";
+          document.getElementById("company_subtitle").value = data.company_subtitle || "";
+          document.getElementById("company_cr_number").value = data.company_cr_number || "";
+          document.getElementById("company_phone").value = data.company_phone || "";
+          document.getElementById("company_address").value = data.company_address || "";
+          document.getElementById("default_oil_quota").value = data.default_oil_quota !== undefined ? data.default_oil_quota : 3;
+          document.getElementById("default_oil_sale_price").value = data.default_oil_sale_price !== undefined ? data.default_oil_sale_price : 85;
+          document.getElementById("default_filter_sale_price").value = data.default_filter_sale_price !== undefined ? data.default_filter_sale_price : 35;
+        }
       } catch (err) {
         console.error("Error loading settings:", err);
       }
+    }
+
+    const companyQuotaForm = document.getElementById("company-quota-form");
+    if (companyQuotaForm) {
+      companyQuotaForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("save-company-quota-btn");
+        btn.disabled = true;
+        btn.textContent = "جاري الحفظ...";
+        try {
+          const res = await fetch(API_SETTINGS, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              company_name: document.getElementById("company_name").value.trim(),
+              company_legal_name: document.getElementById("company_legal_name").value.trim(),
+              company_subtitle: document.getElementById("company_subtitle").value.trim(),
+              company_cr_number: document.getElementById("company_cr_number").value.trim(),
+              company_phone: document.getElementById("company_phone").value.trim(),
+              company_address: document.getElementById("company_address").value.trim(),
+              default_oil_quota: parseInt(document.getElementById("default_oil_quota").value, 10),
+              default_oil_sale_price: parseFloat(document.getElementById("default_oil_sale_price").value || 0),
+              default_filter_sale_price: parseFloat(document.getElementById("default_filter_sale_price").value || 0),
+              apply_quota_to_all_cars: document.getElementById("apply_quota_to_all_cars").checked
+            })
+          });
+          if (res.ok) {
+            if (window.MasaratSettings) window.MasaratSettings.applyBranding();
+            document.getElementById("apply_quota_to_all_cars").checked = false;
+            alert("تم حفظ بيانات المنشأة وإعدادات حصة الزيت والسيفون بنجاح!");
+          } else {
+            alert("تعذر حفظ الإعدادات");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("حدث خطأ أثناء حفظ الإعدادات");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "حفظ بيانات المنشأة وإعدادات حصة الصيانة ✓";
+        }
+      });
     }
 
     vatForm.addEventListener("submit", async (e) => {
@@ -1415,7 +1552,8 @@
       const TABLES = [
         'cars', 'drivers', 'contracts', 'violations', 'maintenance', 'vouchers',
         'car_documents', 'settings', 'invoices', 'purchases', 'downtimes',
-        'purchase_items', 'invoice_items', 'general_settlements', 'weekly_deliveries', 'audit_logs', 'users'
+        'purchase_items', 'invoice_items', 'general_settlements', 'weekly_deliveries', 'audit_logs', 'users',
+        'inventory_items', 'inventory_transactions'
       ];
       TABLES.forEach(table => {
         const data = localStorage.getItem('db_' + table);

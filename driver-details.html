@@ -462,6 +462,13 @@
                   <span>${s.description}</span>
                 </div>
               `;
+            } else if (s.category === 'maintenance' && s.quota_status === 'exceeded') {
+              descContent = `
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="bg-rose-600 text-white text-xs px-2.5 py-0.5 rounded-full font-black">🛢️ تجاوز حصة زيت وسيفون (${s.quota_sequence} من ${s.quota_limit})</span>
+                  <span>${s.description}</span>
+                </div>
+              `;
             } else if (s.category === 'maintenance' && s.credit > 0) {
               descContent = `
                 <div class="flex items-center gap-2">
@@ -679,6 +686,9 @@
           else if (statementId.startsWith('settlement-')) actualId = statementId.replace('settlement-', '');
           else if (statementId.startsWith('purchase-reimb-')) actualId = statementId.replace('purchase-reimb-', '');
           else if (statementId.startsWith('purchase-debt-')) actualId = statementId.replace('purchase-debt-', '');
+          else if (statementId.startsWith('maint-')) actualId = statementId.split('-').pop();
+          else if (statementId.startsWith('violation-')) actualId = statementId.replace('violation-', '');
+          else if (statementId.startsWith('downtime-')) actualId = statementId.replace('downtime-', '');
         }
         
         if (endpoint) {

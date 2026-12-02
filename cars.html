@@ -53,10 +53,10 @@
       <img src="logo.png" alt="مسارات" class="h-10 w-auto object-contain">
       <div class="flex flex-col">
         <span class="text-xl font-black text-black tracking-wide flex items-center gap-1.5">
-          <span>مسارات</span>
+          <span data-company-name>مسارات</span>
           <span class="w-2 h-2 rounded-full bg-[#F5B800] inline-block"></span>
         </span>
-        <span class="text-[10px] text-slate-500 font-bold -mt-1">شؤون المركبات والأسطول</span>
+        <span class="text-[10px] text-slate-500 font-bold -mt-1" data-company-subtitle>شؤون المركبات والأسطول</span>
       </div>
     </div>
 
@@ -167,6 +167,10 @@
               <option value="كيلومترات">كيلومترات التشغيل</option>
             </select>
           </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-900 mb-1">حصة تغيير الزيت والسيفون المشمولة (مرات)</label>
+            <input type="number" min="0" step="1" id="oil_change_quota" value="3" class="w-full border border-amber-300 bg-amber-50/40 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm font-black text-center text-amber-950">
+          </div>
         </div>
 
         <!-- Multi-Driver Assignment Section -->
@@ -222,13 +226,14 @@
               <th class="p-4">النوع والموديل</th>
               <th class="p-4 text-center">سنة الصنع</th>
               <th class="p-4">السائقون المعينون (نظام الورديات)</th>
+              <th class="p-4 text-center">حصة وعدّاد الزيت</th>
               <th class="p-4 text-center">تكلفة الشراء</th>
               <th class="p-4 text-center">طريقة الإهلاك</th>
               <th class="p-4 rounded-tl-xl text-center action-cell no-print">الإجراءات والعمليات</th>
             </tr>
           </thead>
           <tbody id="cars-table-body" class="divide-y divide-slate-100 text-sm">
-            <tr><td colSpan="8" class="text-center p-8 text-slate-400 font-bold">جاري تحميل بيانات المركبات...</td></tr>
+            <tr><td colSpan="9" class="text-center p-8 text-slate-400 font-bold">جاري تحميل بيانات المركبات...</td></tr>
           </tbody>
         </table>
       </div>
@@ -301,6 +306,10 @@
               <option value="كيلومترات">كيلومترات التشغيل</option>
             </select>
           </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-900 mb-1">حصة تغيير الزيت والسيفون المشمولة</label>
+            <input type="number" min="0" step="1" id="edit-oil_change_quota" required class="border border-amber-300 bg-amber-50/40 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm font-black text-center w-full text-amber-950">
+          </div>
         </div>
 
         <!-- Multi-Driver Assignment in Edit Modal -->
@@ -355,11 +364,14 @@
     const editDriversCheckboxContainer = document.getElementById("edit-drivers-checkbox-container");
 
     // Defaults
+    const getDefaultQuota = () => (window.MasaratSettings ? window.MasaratSettings.get().default_oil_quota : 3);
     document.getElementById("year").value = new Date().getFullYear();
     document.getElementById("purchase_date").value = new Date().toISOString().split("T")[0];
+    document.getElementById("oil_change_quota").value = getDefaultQuota();
 
     // Form toggle
     showFormBtn.addEventListener("click", () => {
+      document.getElementById("oil_change_quota").value = getDefaultQuota();
       addCarForm.classList.remove("hidden");
       addCarForm.scrollIntoView({ behavior: 'smooth' });
     });
@@ -369,6 +381,7 @@
       carForm.reset();
       document.getElementById("year").value = new Date().getFullYear();
       document.getElementById("purchase_date").value = new Date().toISOString().split("T")[0];
+      document.getElementById("oil_change_quota").value = getDefaultQuota();
       uncheckAllDrivers(driversCheckboxContainer);
     };
     cancelFormBtn.addEventListener("click", hideAddForm);
@@ -435,7 +448,7 @@
       carsCountBadge.textContent = filtered.length;
 
       if (filtered.length === 0) {
-        tableBody.innerHTML = `<tr><td colSpan="8" class="text-center p-8 text-slate-400 font-bold">لا توجد مركبات مسجلة مطابقة للبحث</td></tr>`;
+        tableBody.innerHTML = `<tr><td colSpan="9" class="text-center p-8 text-slate-400 font-bold">لا توجد مركبات مسجلة مطابقة للبحث</td></tr>`;
         return;
       }
 
@@ -458,6 +471,15 @@
             `).join('') + `</div>`;
         }
 
+        const quotaVal = car.oil_change_quota ?? getDefaultQuota();
+        const usedVal = car.oil_changes_used ?? 0;
+        let quotaBadgeHtml = `<span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full text-xs font-black">🛢️ ${usedVal} من ${quotaVal}</span>`;
+        if (usedVal > quotaVal) {
+          quotaBadgeHtml = `<span class="bg-rose-600 text-white px-2.5 py-1 rounded-full text-xs font-black" title="تجاوز الحصة - على حساب السائق">⚠️ ${usedVal} من ${quotaVal} (تجاوز)</span>`;
+        } else if (usedVal === quotaVal && quotaVal > 0) {
+          quotaBadgeHtml = `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-black" title="استُنفدت الحصة المجانية">🛢️ ${usedVal} من ${quotaVal} (مكتملة)</span>`;
+        }
+
         return `
           <tr class="border-b border-slate-100 hover:bg-amber-50/40 transition-colors">
             <td class="p-4 text-center font-mono font-bold text-slate-500 bg-slate-50/50">${autoIndex}</td>
@@ -465,6 +487,7 @@
             <td class="p-4 font-bold text-slate-800">${car.company} ${car.model}</td>
             <td class="p-4 text-center font-bold text-slate-600">${car.year}</td>
             <td class="p-4">${driversHtml}</td>
+            <td class="p-4 text-center">${quotaBadgeHtml}</td>
             <td class="p-4 text-center font-mono font-bold text-slate-700">${Number(car.purchase_cost || 0).toLocaleString()} <span class="text-xs font-normal text-slate-400">ر.س</span></td>
             <td class="p-4 text-center">
               <span class="bg-slate-100 text-slate-700 font-bold text-xs px-2.5 py-1 rounded-lg border border-slate-200">
@@ -524,6 +547,7 @@
       document.getElementById("edit-color").value = car.color || "";
       document.getElementById("edit-purchase_cost").value = car.purchase_cost || "";
       document.getElementById("edit-depreciation_method").value = car.depreciation_method || "قسط ثابت";
+      document.getElementById("edit-oil_change_quota").value = car.oil_change_quota !== undefined ? car.oil_change_quota : getDefaultQuota();
 
       renderDriversCheckboxes(editDriversCheckboxContainer, car.assigned_driver_ids || []);
       editModal.classList.remove("hidden");
@@ -546,6 +570,7 @@
         color: document.getElementById("color").value.trim(),
         purchase_cost: parseFloat(document.getElementById("purchase_cost").value),
         depreciation_method: document.getElementById("depreciation_method").value,
+        oil_change_quota: parseInt(document.getElementById("oil_change_quota").value, 10),
         assigned_driver_ids: checkedDriverIds
       };
 
@@ -585,6 +610,7 @@
         color: document.getElementById("edit-color").value.trim(),
         purchase_cost: parseFloat(document.getElementById("edit-purchase_cost").value),
         depreciation_method: document.getElementById("edit-depreciation_method").value,
+        oil_change_quota: parseInt(document.getElementById("edit-oil_change_quota").value, 10),
         assigned_driver_ids: checkedDriverIds
       };
 

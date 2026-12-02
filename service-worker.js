@@ -1,4 +1,4 @@
-const CACHE_NAME = 'masarat-fleet-v2.1.0';
+const CACHE_NAME = 'masarat-fleet-v2.2.0';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './contracts.html',
   './violations.html',
   './maintenance.html',
+  './inventory.html',
   './settings.html',
   './driver-vouchers-print.html',
   './invoice-print.html',

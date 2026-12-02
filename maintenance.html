@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>قائمة صيانات</title>
+  <title>مسارات - الصيانة وعدّاد الزيت والسيفون</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet">
@@ -14,6 +15,13 @@
     tailwind.config = {
       theme: {
         extend: {
+          colors: {
+            masarat: {
+              gold: '#F5B800',
+              hover: '#dfa700',
+              black: '#000000'
+            }
+          },
           fontFamily: {
             sans: ['Cairo', 'sans-serif'],
           }
@@ -22,89 +30,342 @@
     }
   </script>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-16">
-  <div class="p-4 sm:p-6 lg:p-8 w-full max-w-full space-y-8 mt-4">
-    <!-- Header -->
-    <div class="flex justify-between items-center mb-8">
-      <div>
-        <h1 class="text-4xl font-bold text-red-500">قائمة صيانات</h1>
-        <p class="text-gray-500 mt-2">إدخال وإدارة الصيانات بوقودها المشروطة</p>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-16" data-module="maintenance">
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-4 shadow-sm no-print">
+    <div class="flex items-center gap-3">
+      <img src="logo.png" alt="الشعار" class="h-10 w-auto object-contain">
+      <div class="flex flex-col">
+        <span class="text-xl font-black text-black tracking-wide flex items-center gap-1.5">
+          <span data-company-name>مسارات</span>
+          <span class="w-2 h-2 rounded-full bg-[#F5B800] inline-block"></span>
+        </span>
+        <span class="text-[10px] text-slate-500 font-bold -mt-1" data-company-subtitle>الصيانة الدورية وحصة الزيت والسيفون</span>
       </div>
-      <a href="index.html" class="bg-slate-800 text-white px-6 py-3 rounded-xl hover:bg-slate-700 shadow-lg">
+    </div>
+
+    <div class="flex items-center gap-3 flex-wrap">
+      <div id="masarat-user-badge"></div>
+      <a href="inventory.html" class="bg-[#F5B800] hover:bg-amber-400 text-black px-4 py-2 rounded-xl text-xs font-black transition-all shadow-sm flex items-center gap-1.5 border border-amber-400">
+        <span>🛢️</span>
+        <span>مخزون الزيت والسيفون</span>
+      </a>
+      <a href="debts.html" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-4 py-2 rounded-xl text-xs font-bold transition-all">
+        المديونيات والذمم
+      </a>
+      <a href="index.html" class="bg-slate-900 text-white px-5 py-2 rounded-xl hover:bg-slate-800 text-xs font-bold shadow-sm">
         العودة للرئيسية
       </a>
     </div>
+  </header>
 
-    <!-- Form Section -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-      <h2 class="text-2xl font-bold text-slate-800 mb-6">إضافة صيانة جديدة</h2>
+  <div class="p-4 sm:p-6 lg:p-8 w-full max-w-full space-y-8 mt-2">
+    <!-- ترويسة الصفحة -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+      <div>
+        <h1 class="text-3xl font-black text-red-600 flex items-center gap-2.5">
+          <span>🔧</span>
+          <span>قائمة الصيانات وحصة تغيير الزيت والسيفون</span>
+        </h1>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1">
+          إدخال وإدارة الصيانات الدورية، متابعة عداد الحصة المجانية لكل مركبة، الخصم الفوري من المخزون، واحتساب المديونية تلقائياً عند تجاوز الحصة
+        </p>
+      </div>
+      <a href="inventory.html" class="bg-slate-900 text-[#F5B800] px-5 py-2.5 rounded-xl hover:bg-black text-xs font-black shadow-md flex items-center gap-2">
+        <span>📦</span>
+        <span>فحص وتوريد المخزون</span>
+      </a>
+    </div>
+
+    <!-- نموذج إضافة صيانة جديدة -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 no-print">
+      <h2 class="text-2xl font-black text-slate-800 mb-6 pb-3 border-b border-slate-100">إضافة صيانة جديدة / تسجيل تغيير زيت وسيفون</h2>
+
       <form id="maintenance-form" class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           <div>
-            <label class="block text-gray-700 mb-2 font-bold">المركبة</label>
-            <select id="car_id" required class="w-full border border-gray-300 p-3 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+            <label class="block text-slate-700 mb-2 font-bold text-xs sm:text-sm">المركبة <span class="text-rose-500">*</span></label>
+            <select id="car_id" required class="w-full border border-slate-300 p-3 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-sm">
               <option value="">اختر المركبة</option>
             </select>
           </div>
+
           <div>
-            <label class="block text-gray-700 mb-2 font-bold">عدد الكيلومترات</label>
-            <input type="number" required id="kilometers" placeholder="مثال: 50000" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+            <label class="block text-slate-700 mb-2 font-bold text-xs sm:text-sm">السائق / المستأجر المرتبط بالمركبة</label>
+            <select id="driver_id" class="w-full border border-slate-300 p-3 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-sm">
+              <option value="">-- يُحدد تلقائياً حسب المركبة --</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-slate-700 mb-2 font-bold text-xs sm:text-sm">عدد الكيلومترات <span class="text-rose-500">*</span></label>
+            <input type="number" required id="kilometers" placeholder="مثال: 50000" class="w-full border border-slate-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-sm">
+          </div>
+
+          <div>
+            <label class="block text-slate-700 mb-2 font-bold text-xs sm:text-sm">تاريخ العملية <span class="text-rose-500">*</span></label>
+            <input type="date" required id="maintenance_date" class="w-full border border-slate-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 font-bold text-sm">
           </div>
         </div>
 
-        <div class="flex gap-6 items-center">
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" id="oil_change" class="w-5 h-5 text-red-500 rounded border-gray-300 focus:ring-red-500">
-            <span class="font-bold text-slate-700">تغيير زيت</span>
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" id="filter_change" class="w-5 h-5 text-red-500 rounded border-gray-300 focus:ring-red-500">
-            <span class="font-bold text-slate-700">تغيير فلتر</span>
-          </label>
+        <!-- بطاقة عداد وحصة الزيت والسيفون للمركبة المختارة -->
+        <div id="car-quota-card" class="hidden rounded-2xl p-5 border-2 transition-all">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-lg">🛢️</span>
+                <h3 class="font-black text-base text-slate-900" id="quota-card-title">حالة حصة تغيير الزيت والسيفون للمركبة</h3>
+                <span id="quota-counter-pill" class="px-3 py-0.5 rounded-full text-xs font-black">0 من 3</span>
+              </div>
+              <p id="quota-status-message" class="text-xs font-bold text-slate-600"></p>
+            </div>
+            <div class="w-full md:w-64">
+              <div class="flex justify-between text-[11px] font-bold mb-1 text-slate-600">
+                <span id="quota-used-label">المستهلك: 0</span>
+                <span id="quota-rem-label">المتبقي مجاناً: 3</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="quota-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label class="block text-gray-700 mb-2 font-bold">تكلفة قطع الغيار</label>
-            <input type="number" step="0.01" required id="cost" placeholder="المبلغ" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500">
+        <!-- خيارات تغيير الزيت والسيفون -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
+          <div class="flex flex-wrap gap-6 items-center">
+            <label class="flex items-center gap-2.5 cursor-pointer bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-2xs hover:border-amber-400 transition-all">
+              <input type="checkbox" id="oil_change" class="w-5 h-5 text-red-500 rounded border-gray-300 focus:ring-red-500 cursor-pointer">
+              <span class="font-black text-slate-800 text-sm">🛢️ تغيير زيت المحرك</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-2xs hover:border-blue-400 transition-all">
+              <input type="checkbox" id="filter_change" class="w-5 h-5 text-red-500 rounded border-gray-300 focus:ring-red-500 cursor-pointer">
+              <span class="font-black text-slate-800 text-sm">⚙️ تغيير سيفون (فلتر الزيت)</span>
+            </label>
+            <span class="text-xs text-slate-500 font-semibold">عند التحديد يتم خصم الأصناف المختارة تلقائياً من المخزون وتحديث عداد المركبة</span>
           </div>
-          <div>
-            <label class="block text-gray-700 mb-2 font-bold">أجرة الصيانة (اليدوية)</label>
-            <input type="number" step="0.01" required id="labor_cost" placeholder="أدخل أجرة الصيانة" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500" value="0">
+
+          <!-- قسم اختيار الأصناف من المخزون وعرض الرصيد اللحظي -->
+          <div id="inventory-selection-box" class="hidden pt-3 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- اختيار الزيت -->
+            <div id="oil-picker-panel" class="hidden bg-amber-50/60 p-4 rounded-xl border border-amber-200 space-y-3">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-black text-amber-950">اختر صنف الزيت من المخزون <span class="text-rose-600">*</span></label>
+                <a href="inventory.html" class="text-[11px] font-bold text-amber-800 underline hover:text-black">+ توريد زيت جديد</a>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <select id="oil_item_id" class="w-full border border-amber-300 p-2.5 rounded-xl bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">-- اختر صنف الزيت --</option>
+                  </select>
+                </div>
+                <div>
+                  <input type="number" step="0.5" min="0.5" id="oil_quantity" value="1" placeholder="الكمية" title="الكمية المستهلكة" class="w-full border border-amber-300 p-2.5 rounded-xl bg-white text-xs font-black text-center focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+              </div>
+              <div id="oil_stock_badge" class="text-xs font-bold p-2.5 rounded-lg bg-white border border-amber-200 text-slate-600">
+                يرجى اختيار صنف الزيت لعرض الرصيد المتاح لحظياً
+              </div>
+            </div>
+
+            <!-- اختيار السيفون -->
+            <div id="filter-picker-panel" class="hidden bg-blue-50/60 p-4 rounded-xl border border-blue-200 space-y-3">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-black text-blue-950">اختر صنف السيفون (الفلتر) من المخزون <span class="text-rose-600">*</span></label>
+                <a href="inventory.html" class="text-[11px] font-bold text-blue-800 underline hover:text-black">+ توريد سيفون جديد</a>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <select id="filter_item_id" class="w-full border border-blue-300 p-2.5 rounded-xl bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- اختر صنف السيفون --</option>
+                  </select>
+                </div>
+                <div>
+                  <input type="number" step="1" min="1" id="filter_quantity" value="1" placeholder="الكمية" title="الكمية المستهلكة" class="w-full border border-blue-300 p-2.5 rounded-xl bg-white text-xs font-black text-center focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+              </div>
+              <div id="filter_stock_badge" class="text-xs font-bold p-2.5 rounded-lg bg-white border border-blue-200 text-slate-600">
+                يرجى اختيار صنف السيفون لعرض الرصيد المتاح لحظياً
+              </div>
+            </div>
+          </div>
+
+          <!-- تنبيه منع الصيانة عند نفاد المخزون -->
+          <div id="zero-stock-blocker" class="hidden bg-rose-600 text-white p-4 rounded-xl font-bold text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">⛔</span>
+              <span id="zero-stock-message">عذراً، رصيد الصنف المختار في المخزون يساوي صفراً (نفدت الكمية). لا يمكن إتمام عملية الصيانة قبل التوريد.</span>
+            </div>
+            <a href="inventory.html" class="bg-white text-rose-700 px-4 py-1.5 rounded-lg font-black text-xs shrink-0 hover:bg-rose-50">
+              الانتقال لتوريد المخزون ←
+            </a>
           </div>
         </div>
 
-        <div class="p-6 bg-red-50 rounded-xl border border-red-100 space-y-4">
-          <h3 class="font-bold text-red-600">الشروط المالية (خيار واحد فقط)</h3>
+        <!-- التكاليف والبيان -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-gray-700 mb-2 font-bold text-xs sm:text-sm">تكلفة قطع الغيار / المواد (ريال)</label>
+            <input type="number" step="0.01" required id="cost" placeholder="المبلغ" value="0" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 font-bold">
+          </div>
+          <div>
+            <label class="block text-gray-700 mb-2 font-bold text-xs sm:text-sm">أجرة الصيانة اليدوية (ريال)</label>
+            <input type="number" step="0.01" required id="labor_cost" placeholder="أدخل أجرة الصيانة" class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 font-bold" value="0">
+          </div>
+          <div>
+            <label class="block text-gray-700 mb-2 font-bold text-xs sm:text-sm">وصف / ملاحظات الصيانة (اختياري)</label>
+            <input type="text" id="description" placeholder="مثال: صيانة دورية وتغيير زيت وسيفون..." class="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 text-sm">
+          </div>
+        </div>
+
+        <!-- الشروط المالية والاحتساب التلقائي للمديونية -->
+        <div class="p-6 bg-red-50 rounded-2xl border border-red-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-black text-red-700 text-sm sm:text-base">الشروط المالية واحتساب المديونية (خيار واحد فقط)</h3>
+            <span id="auto-debt-badge" class="hidden bg-rose-600 text-white text-xs font-black px-3 py-1 rounded-full">
+              ⚡ احتساب تلقائي: تجاوز الحصة - على حساب السائق/العميل
+            </span>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label class="block text-gray-700 mb-2 font-bold">المبلغ المطلوب من السائق دفعه</label>
-              <input type="number" step="0.01" id="amount_from_driver" placeholder="يضاف للإجمالي الأسبوعي" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 disabled:bg-gray-100 disabled:opacity-50">
+              <label class="block text-gray-700 mb-2 font-bold text-xs sm:text-sm">المبلغ المطلوب من السائق دفعه (يُسجل كمديونية على السائق)</label>
+              <input type="number" step="0.01" id="amount_from_driver" placeholder="يُقيد كمديونية ومستحقات على حساب السائق" class="w-full border border-gray-300 p-3 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-red-500 font-black disabled:bg-gray-100 disabled:opacity-50">
             </div>
             <div>
-              <label class="block text-gray-700 mb-2 font-bold">المبلغ المحسوم من السائق</label>
-              <input type="number" step="0.01" id="deducted_from_weekly" placeholder="يخصم من المطلوب الأسبوعي" class="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 disabled:bg-gray-100 disabled:opacity-50">
+              <label class="block text-gray-700 mb-2 font-bold text-xs sm:text-sm">المبلغ المحسوم من السائق (تعويض لصالح السائق)</label>
+              <input type="number" step="0.01" id="deducted_from_weekly" placeholder="يُخصم من المطلوب الأسبوعي للسائق" class="w-full border border-gray-300 p-3 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-red-500 font-bold disabled:bg-gray-100 disabled:opacity-50">
             </div>
           </div>
         </div>
 
-        <button type="submit" class="bg-red-500 text-white px-8 py-3 rounded-xl hover:bg-red-600 font-bold w-full md:w-auto transition-all shadow-md">
-          حفظ الصيانة
+        <button type="submit" id="save-maint-btn" class="bg-red-600 text-white px-8 py-3.5 rounded-xl hover:bg-red-700 font-black w-full md:w-auto transition-all shadow-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+          حفظ واعتماد الصيانة ✓
         </button>
       </form>
+    </div>
+
+    <!-- سجل عمليات الصيانة وتغييرات الزيت والسيفون -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">سجل عمليات الصيانة وتغييرات الزيت والسيفون</h2>
+          <p class="text-xs text-slate-500 mt-0.5">متابعة كافة العمليات المسجلة وتصنيف الحصة المشمولة أو المديونيات المقيدة على السائقين</p>
+        </div>
+        <div class="w-full sm:w-72">
+          <input type="text" id="maint-search" oninput="renderMaintenanceHistory()" placeholder="🔍 بحث برقم اللوحة أو اسم السائق أو البيان..." class="w-full border border-slate-200 bg-slate-50 p-2.5 rounded-xl text-xs font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500">
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-xs sm:text-sm">
+          <thead class="bg-slate-100 text-slate-700 font-black text-xs border-b border-slate-200">
+            <tr>
+              <th class="p-3.5 text-center w-12 rounded-tr-xl">#</th>
+              <th class="p-3.5">التاريخ</th>
+              <th class="p-3.5">المركبة</th>
+              <th class="p-3.5">السائق المرتبط</th>
+              <th class="p-3.5 text-center">الكيلومترات</th>
+              <th class="p-3.5 text-center">عداد وتصنيف الحصة</th>
+              <th class="p-3.5">التفاصيل والأصناف</th>
+              <th class="p-3.5 text-center">التكلفة</th>
+              <th class="p-3.5 text-center">مديونية على السائق</th>
+              <th class="p-3.5 text-center rounded-tl-xl">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="maint-history-tbody" class="divide-y divide-slate-100 font-semibold">
+            <tr><td colspan="10" class="text-center p-8 text-slate-400">جاري تحميل سجل الصيانات...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة التنبيه التأكيدية عند تجاوز الحصة المجانية لتغيير الزيت والسيفون -->
+  <div id="quota-confirm-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border-2 border-rose-500">
+      <div class="bg-rose-600 text-white p-5 flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">⚠️</div>
+        <div>
+          <h3 class="text-lg font-black">تنبيه تأكيدي: تجاوز الحصة المجانية للمركبة</h3>
+          <p class="text-xs text-rose-100 font-bold mt-0.5">سيتم قيد تكلفة العملية تلقائياً كمديونية على حساب السائق</p>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
+        <p id="confirm-modal-desc" class="font-bold text-slate-800"></p>
+
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2 text-xs font-bold">
+          <div class="flex justify-between">
+            <span class="text-slate-500">المركبة:</span>
+            <span id="confirm-car-label" class="text-slate-900 font-black">--</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">ترتيب العملية في العداد:</span>
+            <span id="confirm-seq-label" class="text-rose-700 font-black">--</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">تصنيف العملية:</span>
+            <span class="text-rose-700 font-black">تجاوز الحصة - على حساب السائق/العميل</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">السائق / المستأجر المحمّل بالمديونية:</span>
+            <span id="confirm-driver-label" class="text-slate-900 font-black">--</span>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-rose-200 text-sm">
+            <span class="text-rose-900 font-black">إجمالي المديونية المستحقة على السائق:</span>
+            <span id="confirm-debt-amount" class="text-rose-700 font-black text-base">0 ر.س</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 font-semibold">
+          هل تؤكد اعتماد هذه العملية وخصم الأصناف من المخزون وتسجيل المبلغ أعلاه كمديونية رسمية في كشف حساب السائق؟
+        </p>
+
+        <div class="flex gap-3 pt-2">
+          <button type="button" id="confirm-exceeded-submit-btn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-xl font-black text-xs shadow-md cursor-pointer transition-all">
+            نعم، تأكيد واعتماد المديونية على السائق ✓
+          </button>
+          <button type="button" onclick="closeQuotaConfirmModal()" class="px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-xs cursor-pointer">
+            إلغاء وتراجع
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
     const API_CARS = "/api/cars";
+    const API_DRIVERS = "/api/drivers";
+    const API_INVENTORY = "/api/inventory";
     const API_MAINTENANCE = "/api/maintenance";
 
+    let allCars = [];
+    let allDrivers = [];
+    let allInventory = [];
+    let allMaintenanceRecords = [];
+    let pendingSubmissionPayload = null;
+    let autoDebtApplied = false;
+
     const carSelect = document.getElementById("car_id");
+    const driverSelect = document.getElementById("driver_id");
     const mForm = document.getElementById("maintenance-form");
+    const oilCheckbox = document.getElementById("oil_change");
+    const filterCheckbox = document.getElementById("filter_change");
+    const oilItemSelect = document.getElementById("oil_item_id");
+    const oilQtyInput = document.getElementById("oil_quantity");
+    const filterItemSelect = document.getElementById("filter_item_id");
+    const filterQtyInput = document.getElementById("filter_quantity");
+    const costInput = document.getElementById("cost");
+    const laborInput = document.getElementById("labor_cost");
     const fromDriverInput = document.getElementById("amount_from_driver");
     const deductedInput = document.getElementById("deducted_from_weekly");
+    const saveMaintBtn = document.getElementById("save-maint-btn");
 
-    // Mutual exclusion logic
+    document.getElementById("maintenance_date").value = new Date().toISOString().split("T")[0];
+
+    // التبادل المالي الحصري بين المطلوب من السائق والمحسوم له
     fromDriverInput.addEventListener("input", () => {
       if (fromDriverInput.value !== "") {
         deductedInput.value = "";
@@ -123,60 +384,525 @@
       }
     });
 
-    async function loadCars() {
+    async function loadInitialData() {
       try {
-        const response = await fetch(API_CARS);
-        const cars = await response.json();
+        const [carsRes, driversRes, invRes, maintRes] = await Promise.all([
+          fetch(API_CARS),
+          fetch(API_DRIVERS),
+          fetch(API_INVENTORY),
+          fetch(API_MAINTENANCE)
+        ]);
+
+        allCars = await carsRes.json();
+        allDrivers = await driversRes.json();
+        allInventory = await invRes.json();
+        allMaintenanceRecords = await maintRes.json();
+
+        const currentSelectedCar = carSelect.value;
         carSelect.innerHTML = `<option value="">اختر المركبة</option>` +
-          cars.map(c => `<option value="${c.id}">${c.plate_number} - ${c.company} ${c.model}</option>`).join('');
+          allCars.map(c => `<option value="${c.id}">${c.plate_number} - ${c.company} ${c.model} (حصة الزيت: ${c.oil_quota_display || '0 من 3'})</option>`).join('');
+        if (currentSelectedCar) carSelect.value = currentSelectedCar;
+
+        populateDriverSelectForCar();
+        populateInventoryDropdowns();
+        refreshQuotaAndInventoryUI();
+        renderMaintenanceHistory();
       } catch (error) {
-        console.error("Error loading cars:", error);
+        console.error("Error loading maintenance page data:", error);
       }
     }
+
+    function populateDriverSelectForCar() {
+      const carId = parseInt(carSelect.value, 10);
+      const selectedCar = allCars.find(c => c.id === carId);
+
+      let optionsHtml = `<option value="">-- اختر السائق المرتبط --</option>`;
+      let defaultDriverId = "";
+
+      if (selectedCar && Array.isArray(selectedCar.assigned_drivers) && selectedCar.assigned_drivers.length > 0) {
+        defaultDriverId = String(selectedCar.assigned_drivers[0].id);
+        const assignedIds = selectedCar.assigned_drivers.map(d => d.id);
+        const assignedGroup = selectedCar.assigned_drivers.map((d, idx) =>
+          `<option value="${d.id}">👤 ${d.name} (${idx === 0 ? 'سائق المركبة الأساسي' : 'وردية ' + (idx + 1)})</option>`
+        ).join('');
+        const othersGroup = allDrivers.filter(d => !assignedIds.includes(d.id)).map(d =>
+          `<option value="${d.id}">${d.name}</option>`
+        ).join('');
+        optionsHtml += assignedGroup + othersGroup;
+      } else {
+        optionsHtml += allDrivers.map(d => `<option value="${d.id}">${d.name} (${d.phone || ''})</option>`).join('');
+      }
+
+      driverSelect.innerHTML = optionsHtml;
+      if (defaultDriverId) {
+        driverSelect.value = defaultDriverId;
+      }
+    }
+
+    function populateInventoryDropdowns() {
+      const oils = allInventory.filter(i => i.item_type === 'oil');
+      const filters = allInventory.filter(i => i.item_type === 'filter');
+
+      const prevOil = oilItemSelect.value;
+      const prevFilter = filterItemSelect.value;
+
+      oilItemSelect.innerHTML = `<option value="">-- اختر صنف الزيت من المخزون --</option>` +
+        oils.map(o => {
+          const stockText = o.quantity <= 0 ? '⛔ الرصيد: صفر (نفدت الكمية)' : `المتاح: ${o.quantity} ${o.unit || 'عبوة'}`;
+          const extra = [o.brand, o.viscosity].filter(Boolean).join(' ');
+          return `<option value="${o.id}">${o.item_name}${extra ? ' (' + extra + ')' : ''} — ${stockText} | الاحتساب: ${o.sale_price} ر.س</option>`;
+        }).join('');
+
+      filterItemSelect.innerHTML = `<option value="">-- اختر صنف السيفون من المخزون --</option>` +
+        filters.map(f => {
+          const stockText = f.quantity <= 0 ? '⛔ الرصيد: صفر (نفدت الكمية)' : `المتاح: ${f.quantity} ${f.unit || 'حبة'}`;
+          const extra = [f.brand, f.viscosity].filter(Boolean).join(' ');
+          return `<option value="${f.id}">${f.item_name}${extra ? ' (' + extra + ')' : ''} — ${stockText} | الاحتساب: ${f.sale_price} ر.س</option>`;
+        }).join('');
+
+      if (prevOil && oils.some(o => String(o.id) === String(prevOil))) {
+        oilItemSelect.value = prevOil;
+      } else if (oils.length > 0 && !prevOil) {
+        const firstAvailOil = oils.find(o => o.quantity > 0) || oils[0];
+        oilItemSelect.value = String(firstAvailOil.id);
+      }
+
+      if (prevFilter && filters.some(f => String(f.id) === String(prevFilter))) {
+        filterItemSelect.value = prevFilter;
+      } else if (filters.length > 0 && !prevFilter) {
+        const firstAvailFilter = filters.find(f => f.quantity > 0) || filters[0];
+        filterItemSelect.value = String(firstAvailFilter.id);
+      }
+    }
+
+    function refreshQuotaAndInventoryUI() {
+      const carId = parseInt(carSelect.value, 10);
+      const selectedCar = allCars.find(c => c.id === carId);
+      const quotaCard = document.getElementById("car-quota-card");
+      const invBox = document.getElementById("inventory-selection-box");
+      const oilPanel = document.getElementById("oil-picker-panel");
+      const filterPanel = document.getElementById("filter-picker-panel");
+      const zeroBlocker = document.getElementById("zero-stock-blocker");
+      const autoDebtBadge = document.getElementById("auto-debt-badge");
+
+      const isOilChecked = oilCheckbox.checked;
+      const isFilterChecked = filterCheckbox.checked;
+      const isOilOrFilterOp = isOilChecked || isFilterChecked;
+
+      // 1. تحديث بطاقة حصة وعدّاد المركبة
+      if (selectedCar) {
+        quotaCard.classList.remove("hidden");
+        const quota = selectedCar.oil_change_quota ?? 3;
+        const used = selectedCar.oil_changes_used ?? 0;
+        const rem = Math.max(0, quota - used);
+        const nextSeq = used + 1;
+        const willExceed = nextSeq > quota;
+        const pct = quota > 0 ? Math.min(100, Math.round((used / quota) * 100)) : 100;
+
+        document.getElementById("quota-used-label").textContent = `المستهلك سابقاً: ${used} من ${quota}`;
+        document.getElementById("quota-rem-label").textContent = `المتبقي مجاناً: ${rem}`;
+        document.getElementById("quota-counter-pill").textContent = `${used} من ${quota}`;
+
+        const bar = document.getElementById("quota-progress-bar");
+        bar.style.width = `${pct}%`;
+
+        if (willExceed) {
+          quotaCard.className = "rounded-2xl p-5 border-2 border-rose-400 bg-rose-50/70 transition-all";
+          document.getElementById("quota-counter-pill").className = "px-3 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white";
+          bar.className = "h-full bg-rose-600 transition-all duration-300";
+          document.getElementById("quota-status-message").className = "text-xs font-black text-rose-800";
+          document.getElementById("quota-status-message").textContent = isOilOrFilterOp
+            ? `⚠️ تنبيه: استنفدت هذه المركبة حصتها المجانية (${quota} مرات). هذه العملية ستكون رقم (${nextSeq} من ${quota}) وستُسجل تلقائياً كـ "تجاوز الحصة - على حساب السائق/العميل".`
+            : `استنفدت المركبة حصتها المجانية لتغيير الزيت والسيفون (${used} من ${quota}). أي عملية تغيير زيت أو سيفون قادمة ستُحتسب كمديونية على السائق.`;
+        } else if (used === quota - 1 && isOilOrFilterOp) {
+          quotaCard.className = "rounded-2xl p-5 border-2 border-amber-300 bg-amber-50/60 transition-all";
+          document.getElementById("quota-counter-pill").className = "px-3 py-0.5 rounded-full text-xs font-black bg-amber-500 text-black";
+          bar.className = "h-full bg-amber-500 transition-all duration-300";
+          document.getElementById("quota-status-message").className = "text-xs font-bold text-amber-900";
+          document.getElementById("quota-status-message").textContent =
+            `✅ هذه العملية هي التغيير رقم (${nextSeq} من ${quota}) — آخر تغيير مشمول مجاناً ضمن الحصة المقررة للمركبة.`;
+        } else {
+          quotaCard.className = "rounded-2xl p-5 border-2 border-emerald-200 bg-emerald-50/50 transition-all";
+          document.getElementById("quota-counter-pill").className = "px-3 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white";
+          bar.className = "h-full bg-emerald-500 transition-all duration-300";
+          document.getElementById("quota-status-message").className = "text-xs font-bold text-emerald-800";
+          document.getElementById("quota-status-message").textContent = isOilOrFilterOp
+            ? `✅ هذه العملية ستكون التغيير رقم (${nextSeq} من ${quota}) — مشمولة ضمن الحصة المجانية للمركبة دون مديونية على السائق.`
+            : `المركبة ضمن الحصة المشمولة لتغيير الزيت والسيفون (متبقٍ ${rem} مرات مجانية).`;
+        }
+      } else {
+        quotaCard.classList.add("hidden");
+      }
+
+      // 2. إظهار قسم المخزون وفحص الرصيد المتاح لحظياً
+      let stockBlocked = false;
+      let stockBlockReason = "";
+      let invPurchaseSum = 0;
+      let invSaleSum = 0;
+
+      if (isOilOrFilterOp) {
+        invBox.classList.remove("hidden");
+
+        if (isOilChecked) {
+          oilPanel.classList.remove("hidden");
+          const oilItem = allInventory.find(i => String(i.id) === String(oilItemSelect.value));
+          const reqOil = parseFloat(oilQtyInput.value || 1);
+          const oilBadge = document.getElementById("oil_stock_badge");
+
+          if (!oilItem) {
+            oilBadge.className = "text-xs font-bold p-2.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+            oilBadge.textContent = allInventory.some(i => i.item_type === 'oil')
+              ? "يرجى اختيار صنف الزيت من القائمة أعلاه."
+              : "لا يوجد أي صنف زيت مسجل في المخزون حالياً! يرجى توريد زيت أولاً.";
+            if (!allInventory.some(i => i.item_type === 'oil')) {
+              stockBlocked = true;
+              stockBlockReason = "لا توجد أصناف زيوت في المخزون؛ يرجى إضافة وتوريد صنف زيت من شاشة إدارة المخزون أولاً.";
+            }
+          } else {
+            invPurchaseSum += parseFloat(oilItem.purchase_cost || 0) * (reqOil > 0 ? reqOil : 1);
+            invSaleSum += parseFloat(oilItem.sale_price || 0) * (reqOil > 0 ? reqOil : 1);
+
+            if (oilItem.quantity <= 0) {
+              oilBadge.className = "text-xs font-black p-2.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-300";
+              oilBadge.textContent = `⛔ الرصيد المتاح حالياً: صفر (${oilItem.unit || 'عبوة'}) — نفدت الكمية من المخزون!`;
+              stockBlocked = true;
+              stockBlockReason = `رصيد صنف الزيت المختار (${oilItem.item_name}) يساوي صفراً في المخزون. يرجى توريد كمية جديدة أولاً.`;
+            } else if (reqOil > oilItem.quantity) {
+              oilBadge.className = "text-xs font-black p-2.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-300";
+              oilBadge.textContent = `⚠️ الكمية المطلوبة (${reqOil}) أكبر من الرصيد المتاح حالياً (${oilItem.quantity} ${oilItem.unit || 'عبوة'}).`;
+              stockBlocked = true;
+              stockBlockReason = `الكمية المطلوبة من الزيت (${reqOil}) تتجاوز الرصيد المتبقي في المخزون (${oilItem.quantity}).`;
+            } else {
+              const afterRem = parseFloat((oilItem.quantity - reqOil).toFixed(2));
+              oilBadge.className = "text-xs font-bold p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 flex flex-wrap justify-between gap-2";
+              oilBadge.innerHTML = `
+                <span>✅ المتاح لحظياً: <strong>${oilItem.quantity} ${oilItem.unit || 'عبوة'}</strong> (المتبقي بعد الصرف: ${afterRem})</span>
+                <span>سعر الاحتساب: <strong>${oilItem.sale_price} ر.س</strong></span>
+              `;
+            }
+          }
+        } else {
+          oilPanel.classList.add("hidden");
+        }
+
+        if (isFilterChecked) {
+          filterPanel.classList.remove("hidden");
+          const filterItem = allInventory.find(i => String(i.id) === String(filterItemSelect.value));
+          const reqFilter = parseFloat(filterQtyInput.value || 1);
+          const filterBadge = document.getElementById("filter_stock_badge");
+
+          if (!filterItem) {
+            filterBadge.className = "text-xs font-bold p-2.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-300";
+            filterBadge.textContent = allInventory.some(i => i.item_type === 'filter')
+              ? "يرجى اختيار صنف السيفون من القائمة أعلاه."
+              : "لا يوجد أي صنف سيفون مسجل في المخزون حالياً! يرجى توريد سيفون أولاً.";
+            if (!allInventory.some(i => i.item_type === 'filter')) {
+              stockBlocked = true;
+              stockBlockReason = "لا توجد أصناف سيفونات في المخزون؛ يرجى إضافة وتوريد صنف سيفون من شاشة إدارة المخزون أولاً.";
+            }
+          } else {
+            invPurchaseSum += parseFloat(filterItem.purchase_cost || 0) * (reqFilter > 0 ? reqFilter : 1);
+            invSaleSum += parseFloat(filterItem.sale_price || 0) * (reqFilter > 0 ? reqFilter : 1);
+
+            if (filterItem.quantity <= 0) {
+              filterBadge.className = "text-xs font-black p-2.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-300";
+              filterBadge.textContent = `⛔ الرصيد المتاح حالياً: صفر (${filterItem.unit || 'حبة'}) — نفدت الكمية من المخزون!`;
+              stockBlocked = true;
+              stockBlockReason = `رصيد صنف السيفون المختار (${filterItem.item_name}) يساوي صفراً في المخزون. يرجى توريد كمية جديدة أولاً.`;
+            } else if (reqFilter > filterItem.quantity) {
+              filterBadge.className = "text-xs font-black p-2.5 rounded-lg bg-rose-100 text-rose-800 border border-rose-300";
+              filterBadge.textContent = `⚠️ الكمية المطلوبة (${reqFilter}) أكبر من الرصيد المتاح حالياً (${filterItem.quantity} ${filterItem.unit || 'حبة'}).`;
+              stockBlocked = true;
+              stockBlockReason = `الكمية المطلوبة من السيفون (${reqFilter}) تتجاوز الرصيد المتبقي في المخزون (${filterItem.quantity}).`;
+            } else {
+              const afterRem = parseFloat((filterItem.quantity - reqFilter).toFixed(2));
+              filterBadge.className = "text-xs font-bold p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 flex flex-wrap justify-between gap-2";
+              filterBadge.innerHTML = `
+                <span>✅ المتاح لحظياً: <strong>${filterItem.quantity} ${filterItem.unit || 'حبة'}</strong> (المتبقي بعد الصرف: ${afterRem})</span>
+                <span>سعر الاحتساب: <strong>${filterItem.sale_price} ر.س</strong></span>
+              `;
+            }
+          }
+        } else {
+          filterPanel.classList.add("hidden");
+        }
+
+        // تحديث تكلفة قطع الغيار تلقائياً من المخزون
+        if (invPurchaseSum > 0) {
+          costInput.value = parseFloat(invPurchaseSum.toFixed(2));
+        }
+      } else {
+        invBox.classList.add("hidden");
+        oilPanel.classList.add("hidden");
+        filterPanel.classList.add("hidden");
+      }
+
+      if (stockBlocked) {
+        zeroBlocker.classList.remove("hidden");
+        document.getElementById("zero-stock-message").textContent = stockBlockReason;
+        saveMaintBtn.disabled = true;
+      } else {
+        zeroBlocker.classList.add("hidden");
+        saveMaintBtn.disabled = false;
+      }
+
+      // 3. الاحتساب التلقائي للمديونية عند تجاوز الحصة
+      const willExceedQuota = Boolean(selectedCar && isOilOrFilterOp && ((selectedCar.oil_changes_used ?? 0) + 1 > (selectedCar.oil_change_quota ?? 3)));
+      if (willExceedQuota) {
+        const laborVal = parseFloat(laborInput.value || 0);
+        const totalAutoDebt = parseFloat(((invSaleSum > 0 ? invSaleSum : parseFloat(costInput.value || 0)) + laborVal).toFixed(2));
+        fromDriverInput.value = totalAutoDebt;
+        deductedInput.value = "";
+        deductedInput.disabled = true;
+        autoDebtApplied = true;
+        autoDebtBadge.classList.remove("hidden");
+      } else {
+        autoDebtBadge.classList.add("hidden");
+        if (autoDebtApplied) {
+          fromDriverInput.value = "";
+          deductedInput.disabled = false;
+          autoDebtApplied = false;
+        }
+      }
+    }
+
+    // مستمعات التحديث اللحظي
+    carSelect.addEventListener("change", () => {
+      populateDriverSelectForCar();
+      refreshQuotaAndInventoryUI();
+    });
+    oilCheckbox.addEventListener("change", refreshQuotaAndInventoryUI);
+    filterCheckbox.addEventListener("change", refreshQuotaAndInventoryUI);
+    oilItemSelect.addEventListener("change", refreshQuotaAndInventoryUI);
+    oilQtyInput.addEventListener("input", refreshQuotaAndInventoryUI);
+    filterItemSelect.addEventListener("change", refreshQuotaAndInventoryUI);
+    filterQtyInput.addEventListener("input", refreshQuotaAndInventoryUI);
+    laborInput.addEventListener("input", () => {
+      if (autoDebtApplied) refreshQuotaAndInventoryUI();
+    });
+
+    function closeQuotaConfirmModal() {
+      document.getElementById("quota-confirm-modal").classList.add("hidden");
+      pendingSubmissionPayload = null;
+    }
+
+    async function executeMaintenanceSave(payload) {
+      try {
+        const response = await fetch(API_MAINTENANCE, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const resData = await response.json();
+        if (response.ok) {
+          alert(resData.message || "تمت إضافة الصيانة بنجاح");
+          mForm.reset();
+          document.getElementById("maintenance_date").value = new Date().toISOString().split("T")[0];
+          document.getElementById("cost").value = "0";
+          document.getElementById("labor_cost").value = "0";
+          fromDriverInput.disabled = false;
+          deductedInput.disabled = false;
+          autoDebtApplied = false;
+          closeQuotaConfirmModal();
+          await loadInitialData();
+        } else {
+          alert("تعذر حفظ عملية الصيانة: " + (resData.error || "خطأ غير معروف"));
+        }
+      } catch (error) {
+        console.error("Error adding maintenance:", error);
+        alert("حدث خطأ أثناء حفظ عملية الصيانة");
+      }
+    }
+
+    document.getElementById("confirm-exceeded-submit-btn").addEventListener("click", async () => {
+      if (!pendingSubmissionPayload) return;
+      await executeMaintenanceSave(pendingSubmissionPayload);
+    });
 
     mForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
       if (!carSelect.value) {
-        alert("الرجاء اختيار المركبة");
+        alert("يرجى اختيار المركبة أولاً.");
         return;
       }
 
-      const data = {
-        car_id: parseInt(carSelect.value),
-        kilometers: parseInt(document.getElementById("kilometers").value) || 0,
-        oil_change: document.getElementById("oil_change").checked,
-        filter_change: document.getElementById("filter_change").checked,
-        cost: parseFloat(document.getElementById("cost").value) || 0,
-        labor_cost: parseFloat(document.getElementById("labor_cost").value) || 0,
+      const carId = parseInt(carSelect.value, 10);
+      const selectedCar = allCars.find(c => c.id === carId);
+      const hasOil = oilCheckbox.checked;
+      const hasFilter = filterCheckbox.checked;
+
+      // التحقق الصارم من توفر المخزون قبل الإرسال
+      if (hasOil) {
+        if (!oilItemSelect.value) {
+          alert("يرجى اختيار صنف الزيت من المخزون.");
+          return;
+        }
+        const oilItem = allInventory.find(i => String(i.id) === String(oilItemSelect.value));
+        const reqOil = parseFloat(oilQtyInput.value || 1);
+        if (!oilItem || oilItem.quantity <= 0) {
+          alert("عذراً، لا يمكن إتمام العملية لأن رصيد صنف الزيت المختار يساوي صفراً (نفدت الكمية من المخزون).");
+          return;
+        }
+        if (reqOil > oilItem.quantity) {
+          alert(`عذراً، الكمية المطلوبة من الزيت (${reqOil}) أكبر من الرصيد المتاح في المخزون (${oilItem.quantity}).`);
+          return;
+        }
+      }
+
+      if (hasFilter) {
+        if (!filterItemSelect.value) {
+          alert("يرجى اختيار صنف السيفون (فلتر الزيت) من المخزون.");
+          return;
+        }
+        const filterItem = allInventory.find(i => String(i.id) === String(filterItemSelect.value));
+        const reqFilter = parseFloat(filterQtyInput.value || 1);
+        if (!filterItem || filterItem.quantity <= 0) {
+          alert("عذراً، لا يمكن إتمام العملية لأن رصيد صنف السيفون المختار يساوي صفراً (نفدت الكمية من المخزون).");
+          return;
+        }
+        if (reqFilter > filterItem.quantity) {
+          alert(`عذراً، الكمية المطلوبة من السيفون (${reqFilter}) أكبر من الرصيد المتاح في المخزون (${filterItem.quantity}).`);
+          return;
+        }
+      }
+
+      const payload = {
+        car_id: carId,
+        driver_id: driverSelect.value ? parseInt(driverSelect.value, 10) : null,
+        kilometers: parseInt(document.getElementById("kilometers").value, 10) || 0,
+        maintenance_date: document.getElementById("maintenance_date").value,
+        description: document.getElementById("description").value.trim(),
+        oil_change: hasOil,
+        filter_change: hasFilter,
+        oil_item_id: hasOil ? parseInt(oilItemSelect.value, 10) : null,
+        oil_quantity: hasOil ? parseFloat(oilQtyInput.value || 1) : 0,
+        filter_item_id: hasFilter ? parseInt(filterItemSelect.value, 10) : null,
+        filter_quantity: hasFilter ? parseFloat(filterQtyInput.value || 1) : 0,
+        cost: parseFloat(costInput.value) || 0,
+        labor_cost: parseFloat(laborInput.value) || 0,
         amount_from_driver: parseFloat(fromDriverInput.value) || 0,
         deducted_from_weekly: parseFloat(deductedInput.value) || 0
       };
 
-      try {
-        const response = await fetch(API_MAINTENANCE, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
+      const isOilOrFilterOp = hasOil || hasFilter;
+      const quota = selectedCar ? (selectedCar.oil_change_quota ?? 3) : 3;
+      const used = selectedCar ? (selectedCar.oil_changes_used ?? 0) : 0;
+      const nextSeq = used + 1;
 
-        if (response.ok) {
-          alert("تم إضافة الصيانة بنجاح");
-          mForm.reset();
-          fromDriverInput.disabled = false;
-          deductedInput.disabled = false;
-        } else {
-          const err = await response.json();
-          alert("فشل إضافة الصيانة: " + (err.error || "خطأ غير معروف"));
+      // إذا تجاوزت المركبة الحصة المجانية، أظهر رسالة التنبيه التأكيدية بالعربية قبل الحفظ
+      if (isOilOrFilterOp && nextSeq > quota) {
+        if (!payload.driver_id) {
+          alert("هذه المركبة تجاوزت الحصة المجانية لتغيير الزيت والسيفون؛ يرجى اختيار السائق أو المستأجر المرتبط بالمركبة لتقييد المديونية على حسابه.");
+          return;
         }
-      } catch (error) {
-        console.error("Error adding maintenance:", error);
-        alert("حدث خطأ أثناء الاتصال بالخادم");
+
+        const chosenDriver = allDrivers.find(d => d.id === payload.driver_id);
+        pendingSubmissionPayload = payload;
+
+        document.getElementById("confirm-modal-desc").textContent =
+          `استنفدت المركبة (${selectedCar.plate_number}) كامل حصتها المجانية المشمولة لتغيير الزيت والسيفون (${quota} مرات). سيترتب على اعتماد هذه العملية تسجيل تكلفتها كمديونية مستحقة على السائق.`;
+        document.getElementById("confirm-car-label").textContent = `${selectedCar.plate_number} - ${selectedCar.company} ${selectedCar.model}`;
+        document.getElementById("confirm-seq-label").textContent = `التغيير رقم ${nextSeq} من ${quota}`;
+        document.getElementById("confirm-driver-label").textContent = chosenDriver ? chosenDriver.name : `سائق #${payload.driver_id}`;
+        document.getElementById("confirm-debt-amount").textContent = `${payload.amount_from_driver.toLocaleString('ar-SA')} ريال سعودي`;
+
+        document.getElementById("quota-confirm-modal").classList.remove("hidden");
+        return;
       }
+
+      await executeMaintenanceSave(payload);
     });
 
-    // Initial Load
-    loadCars();
+    function renderMaintenanceHistory() {
+      const tbody = document.getElementById("maint-history-tbody");
+      const q = (document.getElementById("maint-search").value || "").trim().toLowerCase();
+
+      const filtered = allMaintenanceRecords.filter(m => {
+        if (!q) return true;
+        return (
+          (m.car_label || "").toLowerCase().includes(q) ||
+          (m.driver_name || "").toLowerCase().includes(q) ||
+          (m.description || "").toLowerCase().includes(q) ||
+          (m.quota_status_label || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center p-8 text-slate-400 font-bold">لا توجد عمليات صيانة مسجلة حالياً</td></tr>`;
+        return;
+      }
+
+      const canDelete = window.MasaratAuth ? window.MasaratAuth.hasPermission('maintenance', 'delete') : true;
+
+      tbody.innerHTML = filtered.map((m, idx) => {
+        let quotaBadge = `<span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg text-xs font-bold">صيانة عامة</span>`;
+        if (m.quota_status === 'exceeded') {
+          quotaBadge = `
+            <div class="inline-flex flex-col items-center gap-0.5">
+              <span class="bg-rose-600 text-white px-2.5 py-0.5 rounded-full text-[11px] font-black">${m.quota_sequence} من ${m.quota_limit}</span>
+              <span class="text-[10px] text-rose-700 font-black">تجاوز الحصة - على حساب السائق/العميل</span>
+            </div>
+          `;
+        } else if (m.quota_status === 'included') {
+          quotaBadge = `
+            <div class="inline-flex flex-col items-center gap-0.5">
+              <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full text-[11px] font-black">${m.quota_sequence} من ${m.quota_limit}</span>
+              <span class="text-[10px] text-emerald-700 font-bold">ضمن الحصة المشمولة</span>
+            </div>
+          `;
+        } else if (m.oil_change || m.filter_change) {
+          quotaBadge = `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-bold">تغيير زيت/سيفون</span>`;
+        }
+
+        const debtVal = parseFloat(m.amount_from_driver || 0);
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors ${m.quota_status === 'exceeded' ? 'bg-rose-50/30' : ''}">
+            <td class="p-3.5 text-center font-mono text-slate-400">${idx + 1}</td>
+            <td class="p-3.5 font-mono text-slate-700">${m.maintenance_date || '--'}</td>
+            <td class="p-3.5 font-black text-slate-900">
+              <a href="car-details.html?id=${m.car_id}" class="hover:text-red-600 transition-colors">${m.car_label}</a>
+            </td>
+            <td class="p-3.5 font-bold text-slate-700">
+              ${m.driver_id ? `<a href="driver-details.html?id=${m.driver_id}" class="hover:underline text-indigo-700">${m.driver_name}</a>` : m.driver_name}
+            </td>
+            <td class="p-3.5 text-center font-mono">${Number(m.kilometers || 0).toLocaleString('ar-SA')} كم</td>
+            <td class="p-3.5 text-center">${quotaBadge}</td>
+            <td class="p-3.5 text-slate-700 text-xs max-w-xs">${m.description || '—'}</td>
+            <td class="p-3.5 text-center font-bold text-slate-700">${(parseFloat(m.cost || 0) + parseFloat(m.labor_cost || 0)).toLocaleString('ar-SA')} ر.س</td>
+            <td class="p-3.5 text-center font-black ${debtVal > 0 ? 'text-rose-600' : 'text-slate-400'}">
+              ${debtVal > 0 ? `${debtVal.toLocaleString('ar-SA')} ر.س` : '—'}
+            </td>
+            <td class="p-3.5 text-center">
+              ${canDelete ? `
+                <button onclick="deleteMaintRecord(${m.id})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">
+                  حذف
+                </button>
+              ` : '—'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.deleteMaintRecord = async function(id) {
+      if (!confirm("هل أنت متأكد من حذف سجل الصيانة هذا؟ سيتم تلقائياً إرجاع الكميات المخصومة إلى المخزون وتحديث عداد الحصة وحساب السائق.")) return;
+      try {
+        const res = await fetch(`/api/maintenance/${id}`, { method: "DELETE" });
+        if (res.ok) {
+          await loadInitialData();
+        } else {
+          const err = await res.json();
+          alert("تعذر الحذف: " + (err.error || "خطأ غير معروف"));
+        }
+      } catch (e) {
+        alert("حدث خطأ أثناء الحذف");
+      }
+    };
+
+    loadInitialData();
   </script>
 </body>
 </html>

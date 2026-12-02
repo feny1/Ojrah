@@ -33,13 +33,13 @@
       <img src="logo.png" alt="شعار مسارات" class="h-10 w-auto object-contain drop-shadow-sm">
       <div class="flex flex-col">
         <span class="text-xl font-black text-black tracking-wide flex items-center gap-1.5">
-          <span>مسارات</span>
+          <span data-company-name>مسارات</span>
           <span class="w-2 h-2 rounded-full bg-[#F5B800] inline-block"></span>
         </span>
-        <span class="text-[10px] text-slate-500 font-bold -mt-1">نظام إدارة أسطول المركبات</span>
+        <span class="text-[10px] text-slate-500 font-bold -mt-1" data-company-subtitle>نظام إدارة أسطول المركبات</span>
       </div>
       <button onclick="openUpdateModal()" class="text-xs text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg px-2.5 py-0.5 font-extrabold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 mr-2" title="عرض تفاصيل التحديث">
-        <span>الإصدار v2.1.0</span>
+        <span>الإصدار v2.2.0</span>
         <span class="text-[10px] bg-[#F5B800] text-black rounded px-1.5 py-0.5 font-black">ما الجديد؟ ✨</span>
       </button>
     </div>
@@ -91,9 +91,9 @@
           <img src="logo.png" alt="مسارات" class="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-lg bg-white p-2 rounded-2xl">
           <div>
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-              مرحباً بك في نظام <span class="text-[#F5B800]">مسارات</span>
+              مرحباً بك في نظام <span class="text-[#F5B800]" data-company-name>مسارات</span>
             </h1>
-            <p class="text-xs sm:text-sm text-slate-300 font-bold mt-1">المنصة الشاملة لإدارة وتشغيل أسطول سيارات الأجرة والنقل</p>
+            <p class="text-xs sm:text-sm text-slate-300 font-bold mt-1" data-company-subtitle>المنصة الشاملة لإدارة وتشغيل أسطول سيارات الأجرة والنقل</p>
           </div>
         </div>
         <p class="text-slate-300 text-sm sm:text-base font-normal leading-relaxed">
@@ -104,7 +104,7 @@
       <!-- Quick Status Badges -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 relative z-10 bg-white/5 p-4 rounded-2xl backdrop-blur-md border border-white/10 w-full lg:w-auto shrink-0 text-center">
         <div class="p-2 sm:px-4 py-2 border-l border-white/10">
-          <span class="text-2xl sm:text-3xl font-black block text-[#F5B800]" id="hero-apps-count">15</span>
+          <span class="text-2xl sm:text-3xl font-black block text-[#F5B800]" id="hero-apps-count">16</span>
           <span class="text-xs text-slate-300 font-bold">تطبيق نشط</span>
         </div>
         <div class="p-2 sm:px-4 py-2 sm:border-l border-white/10">
@@ -184,8 +184,8 @@
         <span class="absolute left-3 top-2 text-[10px] bg-slate-200/70 text-slate-500 px-1.5 py-0.5 rounded font-mono font-bold hidden sm:inline-block">/</span>
       </div>
       <div class="flex flex-wrap gap-2" id="category-filters">
-        <button data-cat="all" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-xs cursor-pointer transition-all">كل التطبيقات (15)</button>
-        <button data-cat="fleet" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer transition-all">إدارة الأسطول (5)</button>
+        <button data-cat="all" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-xs cursor-pointer transition-all">كل التطبيقات (16)</button>
+        <button data-cat="fleet" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer transition-all">إدارة الأسطول (6)</button>
         <button data-cat="financial" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer transition-all">المالية والتقارير (7)</button>
         <button data-cat="system" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer transition-all">النظام (3)</button>
       </div>
@@ -264,13 +264,23 @@
       </a>
 
       <!-- 8. Maintenance Schedule -->
-      <a href="maintenance.html" data-module="maintenance" data-cat="fleet" data-keywords="صيانة زيوت فلاتر اعطال ورشة قطع غيار" class="app-card group relative bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:shadow-xl hover:border-emerald-500/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center overflow-hidden">
-        <span class="absolute top-4 left-4 text-[10px] font-extrabold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full border border-slate-200/40">صيانة</span>
+      <a href="maintenance.html" data-module="maintenance" data-cat="fleet" data-keywords="صيانة زيوت فلاتر سيفون حصة عداد اعطال ورشة قطع غيار" class="app-card group relative bg-white rounded-3xl p-6 border border-slate-200 shadow-xs hover:shadow-xl hover:border-emerald-500/30 hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center overflow-hidden">
+        <span class="absolute top-4 left-4 text-[10px] font-extrabold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full border border-slate-200/40">صيانة وحصص</span>
         <div class="w-16 h-16 rounded-[22px] flex items-center justify-center bg-gradient-to-tr from-rose-500 to-red-600 text-white mb-5 shadow-lg shadow-rose-500/20 group-hover:scale-110 group-hover:rotate-3 transition-all">
           🔧
         </div>
         <h3 class="text-lg font-black text-slate-800 group-hover:text-emerald-600 transition-colors">جدول الصيانات</h3>
-        <p class="text-xs text-slate-400 mt-2 leading-relaxed">متابعة صيانة السيارات الدورية وتغيير الزيوت وقطع الغيار والتنبيهات</p>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">متابعة صيانة السيارات الدورية وعدّاد حصة الزيت والسيفون واحتساب المديونية</p>
+      </a>
+
+      <!-- 8.5 Oil & Filter Inventory Management (NEW) -->
+      <a href="inventory.html" data-module="inventory" data-cat="fleet" data-keywords="مخزون زيت زيوت سيفون سيفونات فلاتر توريد كميات رصيد جرد" class="app-card group relative bg-white rounded-3xl p-6 border border-amber-200/80 shadow-xs hover:shadow-xl hover:border-amber-500/50 hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center overflow-hidden ring-1 ring-amber-500/10">
+        <span class="absolute top-4 left-4 text-[10px] font-extrabold bg-[#F5B800] text-black px-2.5 py-0.5 rounded-full shadow-xs">مخزون الصيانة</span>
+        <div class="w-16 h-16 rounded-[22px] flex items-center justify-center bg-gradient-to-tr from-amber-500 to-yellow-600 text-white mb-5 shadow-lg shadow-amber-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all">
+          🛢️
+        </div>
+        <h3 class="text-lg font-black text-slate-800 group-hover:text-amber-600 transition-colors">مخزون الزيت والسيفون</h3>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">إدارة أرصدة الزيوت والسيفونات، توريد الكميات الواردة، والخصم التلقائي</p>
       </a>
 
       <!-- 9. Traffic Violations -->
@@ -361,7 +371,7 @@
       </div>
       <div class="flex items-center gap-3 flex-wrap justify-center">
         <button onclick="openUpdateModal()" class="text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition-all text-xs cursor-pointer">
-          <span>🚀 الإصدار v2.1.0</span>
+          <span>🚀 الإصدار v2.2.0</span>
           <span class="text-[10px] bg-[#F5B800] text-black px-1.5 py-0.5 rounded font-black">ما الجديد؟</span>
         </button>
         <a href="update.html" class="hover:text-amber-700 transition-colors font-bold text-xs">تحديث الكاش والخدمات</a>
@@ -371,7 +381,7 @@
     </footer>
   </main>
 
-  <!-- Masarat Update Explanation Modal (v2.1.0) -->
+  <!-- Masarat Update Explanation Modal (v2.2.0) -->
   <div id="update-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
     <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-100 overflow-hidden transform scale-95 transition-transform duration-300 max-h-[90vh] flex flex-col" id="update-modal-content">
       
@@ -383,7 +393,7 @@
             <img src="logo.png" alt="مسارات" class="w-12 h-12 object-contain bg-white/10 p-1.5 rounded-2xl border border-white/20">
             <div>
               <div class="inline-flex items-center gap-1.5 bg-masarat-gold/20 border border-masarat-gold/40 text-masarat-gold text-[11px] px-2.5 py-0.5 rounded-full font-black mb-1">
-                تحديث رئيسي شامل • الإصدار v2.1.0
+                تحديث رئيسي شامل • الإصدار v2.2.0
               </div>
               <h2 class="text-xl sm:text-2xl font-black text-white">ما الجديد في تحديث نظام "مسارات"؟</h2>
             </div>
@@ -396,9 +406,57 @@
 
       <!-- Modal Body (Scrollable Changelog List) -->
       <div class="p-6 sm:p-7 space-y-4 overflow-y-auto text-slate-700 text-sm leading-relaxed divide-y divide-slate-100">
+
+        <!-- New v2.2.0 Feature A: Oil & Filter Quota & Automatic Debt -->
+        <div class="pt-3 first:pt-0 flex items-start gap-4">
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl shrink-0 font-bold border border-rose-200">
+            🔧
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-black text-slate-900 text-base">عداد وحصة تغيير الزيت والسيفون والاحتساب التلقائي للمديونية</h3>
+              <span class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">جديد v2.2.0</span>
+            </div>
+            <p class="text-slate-500 text-xs sm:text-sm">
+              تحديد حصة تغيير الزيت والسيفون المشمولة لكل مركبة أو عقد (افتراضياً 3 مرات)، تحديث العداد تلقائياً عند كل صيانة، وعند تجاوز الحد المسموح تُصنف العملية تلقائياً على حساب السائق وتُقيد تكلفتها كمديونية في كشف حسابه مع تنبيه تأكيدي قبل الحفظ.
+            </p>
+          </div>
+        </div>
+
+        <!-- New v2.2.0 Feature B: Oil & Filter Inventory Management -->
+        <div class="pt-4 flex items-start gap-4">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl shrink-0 font-bold border border-amber-200">
+            🛢️
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-black text-slate-900 text-base">إدارة مخزون الزيوت والسيفونات والخصم التلقائي</h3>
+              <span class="bg-[#F5B800] text-black text-[10px] font-black px-2 py-0.5 rounded-md">جديد v2.2.0</span>
+            </div>
+            <p class="text-slate-500 text-xs sm:text-sm">
+              شاشة مستقلة لإدارة مخزون الزيوت (حسب النوع والماركة واللزوجة) والسيفونات، تسجيل الكميات الواردة وتنبيهات النقص، الخصم التلقائي من الرصيد عند تسجيل الصيانة، ومنع إتمام الصيانة عند نفاد الكمية مع عرض الرصيد المتاح لحظياً.
+            </p>
+          </div>
+        </div>
+
+        <!-- New v2.2.0 Feature C: Multi-Tenant Company & Quota Settings -->
+        <div class="pt-4 flex items-start gap-4">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl shrink-0 font-bold border border-emerald-200">
+            ⚙️
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-black text-slate-900 text-base">مرونة الإعدادات وبيانات المنشأة للشركات الأخرى</h3>
+              <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-md">جديد v2.2.0</span>
+            </div>
+            <p class="text-slate-500 text-xs sm:text-sm">
+              حفظ اسم وبيانات الشركة والحد الافتراضي لتغيير الزيت والسيفون وأسعار الاحتساب في قاعدة البيانات لتسهيل استنساخ النظام وتشغيله لأي شركة تأجير سيارات أخرى.
+            </p>
+          </div>
+        </div>
         
         <!-- Feature 1: Desktop PWA & Branding -->
-        <div class="pt-3 first:pt-0 flex items-start gap-4">
+        <div class="pt-4 flex items-start gap-4">
           <div class="w-11 h-11 rounded-2xl bg-amber-50 text-masarat-gold flex items-center justify-center text-2xl shrink-0 font-bold border border-amber-200">
             💻
           </div>
@@ -699,7 +757,7 @@
     });
 
     // Update Modal & First-Time Flag Logic
-    const CURRENT_UPDATE_VERSION = "2.1.0";
+    const CURRENT_UPDATE_VERSION = "2.2.0";
     const UPDATE_FLAG_KEY = "masarat_update_seen_" + CURRENT_UPDATE_VERSION.replace(/\./g, "_");
 
     function openUpdateModal() {

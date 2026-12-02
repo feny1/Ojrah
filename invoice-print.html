@@ -97,7 +97,7 @@
         const response = await fetch(`/api/invoices/${invoiceId}`);
         const invoice = await response.json();
 
-        const sellerName = "مؤسسة نجلاء القحطاني للأجرة العامة";
+        const sellerName = settings.company_legal_name || settings.company_name || "مؤسسة مسارات لتأجير وتشغيل المركبات";
         const totalAmount = invoice.amount || 0;
         const baseAmount = totalAmount / 1.15;
         const vatAmount = totalAmount - baseAmount;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مسارات | مركز تحديث النظام v2.1.0</title>
+  <title>مسارات | مركز تحديث النظام v2.2.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
             نظام مسارات لإدارة الأسطول
           </div>
           <h1 class="text-2xl sm:text-3xl font-black text-white mt-1">
-            مركز تحديث النظام <span class="text-masarat-gold">v2.1.0</span>
+            مركز تحديث النظام <span class="text-masarat-gold">v2.2.0</span>
           </h1>
         </div>
       </div>
@@ -63,7 +63,7 @@
       </div>
 
       <p id="update-lead-text" class="text-slate-300 text-sm max-w-lg mx-auto leading-relaxed mb-6 font-semibold">
-        جاري تنظيف الذاكرة المؤقتة القديمة، وتحديث ملفات التخزين المحلي، وتثبيت إصدار هوية "مسارات" v2.1.0 لضمان أفضل أداء تشغيلي.
+        جاري تنظيف الذاكرة المؤقتة القديمة، وتحديث ملفات التخزين المحلي، وتثبيت إصدار هوية "مسارات" v2.2.0 لضمان أفضل أداء تشغيلي.
       </p>
 
       <!-- Progress Bar Container -->
@@ -82,7 +82,7 @@
 
       <!-- Action Buttons (Shown upon completion or manual trigger) -->
       <div id="actions-panel" class="mt-6 pt-5 border-t border-slate-800 flex flex-wrap items-center justify-center gap-3">
-        <a id="btn-goto-index" href="index.html?v=2.1.0" class="bg-masarat-gold hover:bg-masarat-goldHover text-slate-950 font-black px-6 py-2.5 rounded-xl shadow-lg transition-all text-xs flex items-center gap-2 cursor-pointer">
+        <a id="btn-goto-index" href="index.html?v=2.2.0" class="bg-masarat-gold hover:bg-masarat-goldHover text-slate-950 font-black px-6 py-2.5 rounded-xl shadow-lg transition-all text-xs flex items-center gap-2 cursor-pointer">
           <span>🚀</span>
           <span>الدخول إلى النظام الرئيسي الآن</span>
         </a>
@@ -93,7 +93,7 @@
       </div>
     </div>
 
-    <!-- What's New Panel in Version v2.1.0 -->
+    <!-- What's New Panel in Version v2.2.0 -->
     <div class="bg-slate-950/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-800">
       <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
         <div class="flex items-center gap-3">
@@ -101,12 +101,12 @@
             ✨
           </div>
           <div>
-            <h2 class="text-xl font-black text-white">ما الجديد في إصدار مسارات v2.1.0؟</h2>
+            <h2 class="text-xl font-black text-white">ما الجديد في إصدار مسارات v2.2.0؟</h2>
             <p class="text-xs text-slate-400 mt-0.5">سجل التغييرات الشامل والميزات التشغيلية والمالية الجديدة</p>
           </div>
         </div>
         <span class="bg-masarat-gold/20 text-masarat-gold border border-masarat-gold/40 text-xs px-3 py-1 rounded-full font-black">
-          الإصدار الأحدث v2.1.0
+          الإصدار الأحدث v2.2.0
         </span>
       </div>
 
@@ -195,7 +195,7 @@
 
     <!-- Footer -->
     <div class="text-center text-xs text-slate-500 font-semibold pt-2">
-      <span>نظام مسارات لإدارة الأسطول v2.1.0 • تم التحديث في 2026</span>
+      <span>نظام مسارات لإدارة الأسطول v2.2.0 • تم التحديث في 2026</span>
     </div>
 
   </div>
@@ -217,7 +217,7 @@
       // Step 2: 35% Service Workers unregister & update
       progressBar.style.width = '35%';
       percentText.textContent = '35%';
-      statusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-masarat-gold animate-ping"></span> تحديث مسجل الخدمة (Service Worker v2.1.0)...';
+      statusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-masarat-gold animate-ping"></span> تحديث مسجل الخدمة (Service Worker v2.2.0)...';
 
       try {
         if ('serviceWorker' in navigator) {
@@ -254,10 +254,10 @@
       // Step 4: 90% Apply migrations
       progressBar.style.width = '90%';
       percentText.textContent = '90%';
-      statusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-masarat-gold animate-ping"></span> تطبيق ترقية هوية مسارات وإعدادات v2.1.0...';
+      statusText.innerHTML = '<span class="w-2 h-2 rounded-full bg-masarat-gold animate-ping"></span> تطبيق ترقية هوية مسارات وإعدادات v2.2.0...';
 
       // Save version marker in localStorage
-      localStorage.setItem('masarat_version', '2.1.0');
+      localStorage.setItem('masarat_version', '2.2.0');
       localStorage.setItem('masarat_last_update', new Date().toISOString());
 
       await new Promise(r => setTimeout(r, 400));
@@ -265,7 +265,7 @@
       // Step 5: 100% Completed
       progressBar.style.width = '100%';
       percentText.textContent = '100%';
-      statusText.innerHTML = '<span class="text-emerald-400 font-black">✓ اكتمل التحديث بنجاح! النظام يعمل الآن بالإصدار v2.1.0</span>';
+      statusText.innerHTML = '<span class="text-emerald-400 font-black">✓ اكتمل التحديث بنجاح! النظام يعمل الآن بالإصدار v2.2.0</span>';
       
       updateIconWrapper.className = 'w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-5 border border-emerald-500/40';
       updateIconWrapper.innerHTML = `
@@ -276,7 +276,7 @@
 
       // Redirect automatically after brief pause
       setTimeout(() => {
-        window.location.replace('index.html?v=2.1.0&t=' + Date.now());
+        window.location.replace('index.html?v=2.2.0&t=' + Date.now());
       }, 1200);
     }
 

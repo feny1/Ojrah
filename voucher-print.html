@@ -85,6 +85,9 @@
       const vNum = v.voucher_number || `V-${v.id}`;
       const date = v.voucher_date || v.date || "";
       const name = v.driver_name || "________________________________";
+      const sysConf = window.MasaratSettings ? window.MasaratSettings.get() : {};
+      const companyLegal = sysConf.company_legal_name || "مسارات لتقنية وتشغيل أسطول المركبات";
+      const companyAddr = sysConf.company_address || "المملكة العربية السعودية";
 
       return `
         <div dir="rtl" style="width: 210mm; min-height: 297mm; margin: 0 auto; padding: 16mm 14mm; background: white; color: #000; font-size: 14px; line-height: 1.9;">
@@ -96,8 +99,8 @@
                 <div style="display: flex; align-items: center; gap: 12px;">
                   <img src="logo.png" style="height: 50px; object-fit: contain;">
                   <div>
-                    <div style="font-size: 18px; font-weight: 900;">مسارات لتقنية وتشغيل أسطول المركبات</div>
-                    <div style="font-size: 11px; color: #444;">إدارة أسطول المركبات — المملكة العربية السعودية</div>
+                    <div style="font-size: 18px; font-weight: 900;">${companyLegal}</div>
+                    <div style="font-size: 11px; color: #444;">إدارة أسطول المركبات — ${companyAddr}</div>
                   </div>
                 </div>
                 <div style="border: 2px solid #000; padding: 5px 18px; text-align: center; font-size: 20px; font-weight: 900; letter-spacing: 2px;">${title}</div>

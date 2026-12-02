@@ -79,6 +79,41 @@
       </div>
     </div>
 
+    <!-- بطاقة عداد وحصة تغيير الزيت والسيفون للمركبة -->
+    <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-2xl shrink-0">
+            🛢️
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-xl font-black text-slate-900">عداد وحصة تغيير الزيت والسيفون للمركبة</h2>
+              <span id="car-oil-quota-badge" class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-0.5 rounded-full text-xs font-black">0 من 3</span>
+            </div>
+            <p id="car-oil-quota-desc" class="text-xs text-slate-500 font-bold mt-1">متابعة عدد مرات تغيير الزيت والسيفون المشمولة مجاناً وما يتجاوزها على حساب السائق</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="maintenance.html" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-sm">
+            🔧 تسجيل تغيير زيت وسيفون
+          </a>
+          <button type="button" onclick="resetCarOilQuota()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer" title="تصفير العداد لبدء دورة عقد جديد مع الاحتفاظ بالسجل التاريخي">
+            🔄 بدء دورة حصة جديدة
+          </button>
+        </div>
+      </div>
+      <div class="mt-4 pt-4 border-t border-slate-100">
+        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+          <span id="car-oil-used-text">المستهلك: 0</span>
+          <span id="car-oil-rem-text">المتبقي ضمن الحصة المجانية: 3</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+          <div id="car-oil-progress" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Depreciation & Current Value -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
       <div class="flex items-center gap-3 border-b pb-4 mb-6">
@@ -305,8 +340,13 @@
             <label class="text-sm font-bold text-slate-700 mb-1">طريقة الإهلاك</label>
             <select id="edit-depreciation_method" class="border p-3 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="سنوات">سنوات</option>
+              <option value="قسط ثابت">قسط ثابت</option>
               <option value="كيلومترات">كيلومترات</option>
             </select>
+          </div>
+          <div class="flex flex-col md:col-span-2">
+            <label class="text-sm font-bold text-amber-900 mb-1">حصة تغيير الزيت والسيفون المشمولة للمركبة (عدد المرات)</label>
+            <input type="number" min="0" step="1" id="edit-oil_change_quota" required class="border border-amber-300 bg-amber-50/40 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 font-black text-center">
           </div>
         </div>
         <div class="flex gap-4 mt-6 border-t pt-4">
@@ -352,6 +392,7 @@
       document.getElementById("edit-color").value = car.color;
       document.getElementById("edit-purchase_cost").value = car.purchase_cost;
       document.getElementById("edit-depreciation_method").value = car.depreciation_method;
+      document.getElementById("edit-oil_change_quota").value = car.oil_change_quota !== undefined ? car.oil_change_quota : 3;
       editModal.classList.remove("hidden");
     });
 
@@ -541,13 +582,44 @@
         currentMileage = maxKm;
 
         // Basic Info
+        const qQuota = car.oil_change_quota ?? 3;
+        const qUsed = car.oil_changes_used ?? 0;
+        const qRem = Math.max(0, qQuota - qUsed);
+        const qPct = qQuota > 0 ? Math.min(100, Math.round((qUsed / qQuota) * 100)) : 100;
+
         document.getElementById("car-basic-info").innerHTML = `
-          <li><span class="text-gray-500 w-24 inline-block">النوع:</span> ${car.company} ${car.model}</li>
-          <li><span class="text-gray-500 w-24 inline-block">اللوحة:</span> <span class="font-bold text-slate-900">${car.plate_number}</span></li>
-          <li><span class="text-gray-500 w-24 inline-block">سنة الصنع:</span> ${car.year}</li>
-          <li><span class="text-gray-500 w-24 inline-block">سعر الشراء:</span> ${Number(car.purchase_cost).toLocaleString()} ريال</li>
-          <li><span class="text-gray-500 w-24 inline-block">الإهلاك:</span> ${car.depreciation_method}</li>
+          <li><span class="text-gray-500 w-28 inline-block">النوع:</span> ${car.company} ${car.model}</li>
+          <li><span class="text-gray-500 w-28 inline-block">اللوحة:</span> <span class="font-bold text-slate-900">${car.plate_number}</span></li>
+          <li><span class="text-gray-500 w-28 inline-block">سنة الصنع:</span> ${car.year}</li>
+          <li><span class="text-gray-500 w-28 inline-block">سعر الشراء:</span> ${Number(car.purchase_cost).toLocaleString()} ريال</li>
+          <li><span class="text-gray-500 w-28 inline-block">الإهلاك:</span> ${car.depreciation_method}</li>
+          <li><span class="text-gray-500 w-28 inline-block">حصة الزيت:</span> <strong class="text-amber-800">${qUsed} من ${qQuota} مرات مشمولة</strong></li>
         `;
+
+        const qBadge = document.getElementById("car-oil-quota-badge");
+        const qDesc = document.getElementById("car-oil-quota-desc");
+        const qBar = document.getElementById("car-oil-progress");
+        qBadge.textContent = `${qUsed} من ${qQuota}`;
+        document.getElementById("car-oil-used-text").textContent = `إجمالي التغييرات المسجلة بالدورة: ${qUsed} من ${qQuota}`;
+        document.getElementById("car-oil-rem-text").textContent = `المتبقي ضمن الحصة المجانية: ${qRem}`;
+        qBar.style.width = `${qPct}%`;
+
+        if (qUsed > qQuota) {
+          qBadge.className = "bg-rose-600 text-white px-3 py-0.5 rounded-full text-xs font-black";
+          qBar.className = "h-full bg-rose-600 transition-all duration-300";
+          qDesc.textContent = `تجاوزت المركبة الحصة المشمولة بـ (${qUsed - qQuota}) عملية، وتُقيد التغييرات الإضافية تلقائياً كمديونية على السائق.`;
+          qDesc.className = "text-xs text-rose-700 font-black mt-1";
+        } else if (qUsed === qQuota && qQuota > 0) {
+          qBadge.className = "bg-amber-100 text-amber-900 border border-amber-300 px-3 py-0.5 rounded-full text-xs font-black";
+          qBar.className = "h-full bg-amber-500 transition-all duration-300";
+          qDesc.textContent = `استُنفدت الحصة المجانية بالكامل (${qQuota} من ${qQuota})؛ أي تغيير زيت أو سيفون قادم سيُحتسب على حساب السائق.`;
+          qDesc.className = "text-xs text-amber-800 font-bold mt-1";
+        } else {
+          qBadge.className = "bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-0.5 rounded-full text-xs font-black";
+          qBar.className = "h-full bg-emerald-500 transition-all duration-300";
+          qDesc.textContent = `المركبة ضمن الحصة المجانية لتغيير الزيت والسيفون (متبقٍ ${qRem} تغييرات مجانية).`;
+          qDesc.className = "text-xs text-emerald-700 font-bold mt-1";
+        }
 
         // Driver Info (Multi-Driver rendering)
         const driverInfoContainer = document.getElementById("car-driver-info");
@@ -660,24 +732,34 @@
         // Timeline
         const timeline = document.getElementById("timeline-container");
         if (car.maintenance && car.maintenance.length > 0) {
-          timeline.innerHTML = car.maintenance.map(m => `
+          timeline.innerHTML = car.maintenance.map(m => {
+            const quotaTag = m.quota_status === 'exceeded'
+              ? `<span class="bg-rose-600 text-white text-xs px-2.5 py-0.5 rounded-full font-black">التغيير ${m.quota_sequence} من ${m.quota_limit} — تجاوز الحصة - على حساب السائق/العميل</span>`
+              : (m.quota_status === 'included'
+                ? `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs px-2.5 py-0.5 rounded-full font-black">التغيير ${m.quota_sequence} من ${m.quota_limit} — ضمن الحصة المشمولة</span>`
+                : '');
+            return `
             <div class="relative">
-              <span class="absolute -right-8 top-1 w-4 h-4 rounded-full bg-red-500 border-4 border-white shadow"></span>
+              <span class="absolute -right-8 top-1 w-4 h-4 rounded-full ${m.quota_status === 'exceeded' ? 'bg-rose-600' : 'bg-red-500'} border-4 border-white shadow"></span>
               <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                <div class="flex justify-between items-center mb-2">
-                  <h3 class="font-bold text-red-600">صيانة دورية</h3>
-                  <span class="text-sm text-gray-500">مسافة: ${m.kilometers} كم</span>
-                  <button onclick="deleteMaintenance(${m.id})" class="text-red-500 hover:underline">حذف</button>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-bold text-red-600">صيانة دورية</h3>
+                    ${quotaTag}
+                  </div>
+                  <span class="text-sm text-gray-500">مسافة: ${m.kilometers} كم | التاريخ: ${m.maintenance_date || '--'}</span>
+                  <button onclick="deleteMaintenance(${m.id})" class="text-red-500 hover:underline font-bold">حذف</button>
                 </div>
-                <p class="text-slate-600">تكلفة قطع الغيار: ${m.cost || 0} ريال | أجرة الصيانة: ${m.labor_cost || 0} ريال | تغيير زيت: ${m.oil_change ? 'نعم' : 'لا'} | تغيير فلتر: ${m.filter_change ? 'نعم' : 'لا'}</p>
+                <p class="text-slate-600">تكلفة قطع الغيار: ${m.cost || 0} ريال | أجرة الصيانة: ${m.labor_cost || 0} ريال | تغيير زيت: ${m.oil_change ? 'نعم' : 'لا'} | تغيير سيفون: ${m.filter_change ? 'نعم' : 'لا'}</p>
+                ${m.description ? `<p class="text-xs text-slate-500 mt-1 font-semibold">${m.description}</p>` : ''}
                 ${(m.amount_from_driver > 0 || m.deducted_from_weekly > 0) ? `
-                  <p class="text-sm text-gray-500 mt-2">
-                    مطلوب من السائق: ${m.amount_from_driver} ريال | محسوم من السائق: ${m.deducted_from_weekly} ريال
+                  <p class="text-sm text-rose-700 font-bold mt-2">
+                    مديونية مسجلة على السائق: ${m.amount_from_driver} ريال | محسوم لصالح السائق: ${m.deducted_from_weekly} ريال
                   </p>
                 ` : ''}
               </div>
             </div>
-          `).join('');
+          `;}).join('');
         } else {
           timeline.innerHTML = `<div class="text-gray-500 italic">لا توجد حركات صيانة مسجلة حتى الآن</div>`;
         }
@@ -781,6 +863,27 @@
       }
     }
 
+    async function resetCarOilQuota() {
+      if (!car) return;
+      if (!confirm(`هل أنت متأكد من بدء دورة حصة تغيير زيت وسيفون جديدة للمركبة (${car.plate_number}) وتصفير العداد الحالي مع الاحتفاظ بكافة السجلات السابقة؟`)) return;
+      try {
+        const res = await fetch(`/api/cars/${carId}/reset-oil-quota`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert(data.message || "تم بدء دورة حصة جديدة بنجاح");
+          loadCar();
+        } else {
+          alert("تعذر إعادة ضبط العداد: " + (data.error || "خطأ غير معروف"));
+        }
+      } catch (e) {
+        alert("حدث خطأ أثناء تنفيذ العملية");
+      }
+    }
+
     // Submit Edit
     editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -792,7 +895,8 @@
         plate_number: document.getElementById("edit-plate_number").value,
         color: document.getElementById("edit-color").value,
         purchase_cost: parseFloat(document.getElementById("edit-purchase_cost").value) || 0,
-        depreciation_method: document.getElementById("edit-depreciation_method").value
+        depreciation_method: document.getElementById("edit-depreciation_method").value,
+        oil_change_quota: parseInt(document.getElementById("edit-oil_change_quota").value, 10)
       };
 
       try {

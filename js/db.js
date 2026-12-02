@@ -24,8 +24,40 @@
     'cars', 'drivers', 'contracts', 'violations', 'maintenance',
     'vouchers', 'car_documents', 'settings', 'invoices', 'purchases',
     'downtimes', 'purchase_items', 'invoice_items', 'general_settlements',
-    'weekly_deliveries', 'audit_logs', 'users'
+    'weekly_deliveries', 'audit_logs', 'users',
+    'inventory_items', 'inventory_transactions'
   ];
+
+  const DEFAULT_SYSTEM_SETTINGS = {
+    vat_number: '310123456700003',
+    weekly_due_day: 5,
+    auto_recurring_enabled: 1,
+    default_oil_quota: 3,
+    default_oil_sale_price: 85,
+    default_filter_sale_price: 35,
+    company_name: 'مسارات',
+    company_legal_name: 'مؤسسة مسارات لتأجير وتشغيل المركبات',
+    company_subtitle: 'نظام إدارة وتشغيل أسطول المركبات',
+    company_cr_number: '',
+    company_phone: '',
+    company_address: 'المملكة العربية السعودية'
+  };
+
+  function getSystemSettings() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('db_settings') || '{}');
+      const parsedQuota = (raw.default_oil_quota !== undefined && raw.default_oil_quota !== '' && !isNaN(parseInt(raw.default_oil_quota, 10)))
+        ? Math.max(0, parseInt(raw.default_oil_quota, 10))
+        : DEFAULT_SYSTEM_SETTINGS.default_oil_quota;
+      return {
+        ...DEFAULT_SYSTEM_SETTINGS,
+        ...raw,
+        default_oil_quota: parsedQuota
+      };
+    } catch (e) {
+      return { ...DEFAULT_SYSTEM_SETTINGS };
+    }
+  }
   
   function getTable(name) {
     const data = localStorage.getItem('db_' + name);
@@ -36,7 +68,7 @@
     localStorage.setItem('db_' + name, JSON.stringify(arr));
   }
   
-  // Comprehensive System Modules List (15 Core Operational & Financial Modules)
+  // Comprehensive System Modules List
   const MASARAT_MODULES = [
     { id: 'dashboard', name: 'لوحة القيادة والمراقبة', icon: '📊', actions: ['view', 'print'] },
     { id: 'drivers', name: 'إدارة السائقين', icon: '👤', actions: ['view', 'create', 'edit', 'delete', 'print'] },
@@ -48,6 +80,7 @@
     { id: 'invoices', name: 'الفواتير الضريبية (ZATCA)', icon: '🧾', actions: ['view', 'create', 'edit', 'delete', 'print', 'approve'] },
     { id: 'violations', name: 'المخالفات المرورية', icon: '⚠️', actions: ['view', 'create', 'edit', 'delete', 'print'] },
     { id: 'maintenance', name: 'الصيانة الدورية وقطع الغيار', icon: '🔧', actions: ['view', 'create', 'edit', 'delete', 'print'] },
+    { id: 'inventory', name: 'مخزون الزيت والسيفون', icon: '🛢️', actions: ['view', 'create', 'edit', 'delete', 'print'] },
     { id: 'downtime', name: 'وقوف السيارات وتوقف التشغيل', icon: '⏸️', actions: ['view', 'create', 'edit', 'delete', 'print'] },
     { id: 'treasury', name: 'حركة الصندوق والخزينة', icon: '🏦', actions: ['view', 'create', 'edit', 'delete', 'print', 'approve'] },
     { id: 'reports', name: 'التقارير المالية والذمم', icon: '📈', actions: ['view', 'print'] },
@@ -77,12 +110,14 @@
         perms[mod].print = true;
         perms[mod].approve = true;
       });
-      perms.purchases.view = true;
-      perms.purchases.create = true;
-      perms.purchases.edit = true;
-      perms.purchases.print = true;
+      ['purchases', 'inventory'].forEach(mod => {
+        perms[mod].view = true;
+        perms[mod].create = true;
+        perms[mod].edit = true;
+        perms[mod].print = true;
+      });
     } else if (role === 'supervisor') {
-      ['dashboard', 'drivers', 'cars', 'contracts', 'violations', 'maintenance', 'downtime'].forEach(mod => {
+      ['dashboard', 'drivers', 'cars', 'contracts', 'violations', 'maintenance', 'inventory', 'downtime'].forEach(mod => {
         perms[mod].view = true;
         perms[mod].create = true;
         perms[mod].edit = true;
@@ -95,7 +130,7 @@
       perms.purchases.view = true;
       perms.purchases.create = true;
     } else if (role === 'data_entry') {
-      ['dashboard', 'drivers', 'cars', 'contracts', 'vouchers', 'purchases', 'violations', 'maintenance', 'downtime'].forEach(mod => {
+      ['dashboard', 'drivers', 'cars', 'contracts', 'vouchers', 'purchases', 'violations', 'maintenance', 'inventory', 'downtime'].forEach(mod => {
         perms[mod].view = true;
         perms[mod].create = true;
         perms[mod].print = true;
@@ -276,12 +311,12 @@
   // Seed if settings table is empty
   const currentSettings = localStorage.getItem('db_settings');
   if (!currentSettings) {
-    localStorage.setItem('db_settings', JSON.stringify({ vat_number: '310123456700003', weekly_due_day: 5 }));
+    localStorage.setItem('db_settings', JSON.stringify(DEFAULT_SYSTEM_SETTINGS));
     
     // Seed some mock cars
     setTable('cars', [
-      { id: 1, company: 'تويوتا', model: 'كامري', year: 2023, purchase_date: '2023-01-15', plate_number: 'أ ب ج 1234', color: 'أبيض', purchase_cost: 95000, depreciation_method: 'قسط ثابت', assigned_driver_ids: [1] },
-      { id: 2, company: 'هيونداي', model: 'إلنترا', year: 2022, purchase_date: '2022-05-20', plate_number: 'د هـ و 5678', color: 'فضي', purchase_cost: 80000, depreciation_method: 'قسط ثابت', assigned_driver_ids: [2] }
+      { id: 1, company: 'تويوتا', model: 'كامري', year: 2023, purchase_date: '2023-01-15', plate_number: 'أ ب ج 1234', color: 'أبيض', purchase_cost: 95000, depreciation_method: 'قسط ثابت', assigned_driver_ids: [1], oil_change_quota: 3 },
+      { id: 2, company: 'هيونداي', model: 'إلنترا', year: 2022, purchase_date: '2022-05-20', plate_number: 'د هـ و 5678', color: 'فضي', purchase_cost: 80000, depreciation_method: 'قسط ثابت', assigned_driver_ids: [2], oil_change_quota: 3 }
     ]);
     
     // Seed some mock drivers
@@ -292,7 +327,7 @@
 
     // Seed contracts
     setTable('contracts', [
-      { id: 1, driver_id: 1, car_id: 1, start_date: '2023-02-01', weekly_required: 700, total_required: 36400, rollover_count: 0, last_rollover_date: '2023-02-01' }
+      { id: 1, driver_id: 1, car_id: 1, start_date: '2023-02-01', weekly_required: 700, total_required: 36400, rollover_count: 0, last_rollover_date: '2023-02-01', oil_change_quota: 3 }
     ]);
 
     // Seed vouchers
@@ -300,6 +335,13 @@
       { id: 1, voucher_number: 'V-1688123456789', voucher_type: 'سند تسليم مركبة', auto_generated: 1, voucher_date: '2023-02-01', amount: 0, related_driver_id: 1, related_car_id: 1, description: 'سند تسليم مركبة تلقائي لتوقيع العقد', cash_amount: 0, network_amount: 0 },
       { id: 2, voucher_number: 'V-1688234567890', voucher_type: 'سند قبض', auto_generated: 0, voucher_date: '2023-02-08', amount: 700, related_driver_id: 1, related_car_id: 1, description: 'سداد أجرة الأسبوع الأول', cash_amount: 700, network_amount: 0 }
     ]);
+
+    // Seed initial oil & filter inventory items
+    setTable('inventory_items', [
+      { id: 1, item_name: 'زيت محرك تخليقي كامل تويوتا', item_type: 'oil', brand: 'تويوتا', viscosity: '5W-30', unit: 'عبوة', quantity: 15, purchase_cost: 65, sale_price: 85, min_stock_alert: 5, notes: 'رصيد افتتاحي للزيوت المعتمدة', created_at: '2026-01-01', updated_at: '2026-01-01' },
+      { id: 2, item_name: 'سيفون زيت محرك أصلي', item_type: 'filter', brand: 'تويوتا / هيونداي', viscosity: 'قياسي', unit: 'حبة', quantity: 15, purchase_cost: 22, sale_price: 35, min_stock_alert: 5, notes: 'رصيد افتتاحي للسيفونات المعتمدة', created_at: '2026-01-01', updated_at: '2026-01-01' }
+    ]);
+    setTable('inventory_transactions', []);
   }
 
   // Transaction simulation runner (ACID guarantee for localStorage operations)
@@ -665,10 +707,54 @@
         setTable('general_settlements', settlements);
       }
 
-      // 6. Users Table Initialization & Integrity
-      const currentUsers = getTable('users');
+      // 6. Users Table Initialization & Integrity + Inventory RBAC Backfill
+      let currentUsers = getTable('users');
       if (currentUsers.length === 0) {
         setTable('users', DEFAULT_USERS);
+      } else {
+        let usersPermsUpdated = false;
+        currentUsers = currentUsers.map(u => {
+          if (u.permissions && typeof u.permissions === 'object' && !Array.isArray(u.permissions) && !u.permissions.inventory) {
+            const rolePerms = generateRolePermissions(u.role || (u.id === 1 ? 'admin' : 'viewer'));
+            const maintPerm = u.permissions.maintenance;
+            u.permissions.inventory = maintPerm
+              ? { ...maintPerm, approve: false }
+              : (rolePerms.inventory || { view: true, create: false, edit: false, delete: false, print: true, approve: false });
+            usersPermsUpdated = true;
+          }
+          return u;
+        });
+        if (usersPermsUpdated) {
+          setTable('users', currentUsers);
+        }
+      }
+
+      // 7. System Settings Multi-Tenant & Oil Quota Defaults Backfill
+      const mergedSettings = getSystemSettings();
+      localStorage.setItem('db_settings', JSON.stringify(mergedSettings));
+
+      // 8. Cars Oil & Filter Quota Safe Additive Backfill
+      const currentCars = getTable('cars');
+      let carsQuotaBackfilled = false;
+      currentCars.forEach(car => {
+        if (car.oil_change_quota === undefined || car.oil_change_quota === null || car.oil_change_quota === '') {
+          car.oil_change_quota = mergedSettings.default_oil_quota;
+          carsQuotaBackfilled = true;
+        }
+      });
+      if (carsQuotaBackfilled) {
+        setTable('cars', currentCars);
+      }
+
+      // 9. Inventory Tables Safe Initialization
+      if (localStorage.getItem('db_inventory_items') === null) {
+        setTable('inventory_items', [
+          { id: 1, item_name: 'زيت محرك تخليقي كامل تويوتا', item_type: 'oil', brand: 'تويوتا', viscosity: '5W-30', unit: 'عبوة', quantity: 15, purchase_cost: 65, sale_price: 85, min_stock_alert: 5, notes: 'صنف افتراضي قابل للتعديل', created_at: formatLocalDate(new Date()), updated_at: formatLocalDate(new Date()) },
+          { id: 2, item_name: 'سيفون زيت محرك أصلي', item_type: 'filter', brand: 'تويوتا / هيونداي', viscosity: 'قياسي', unit: 'حبة', quantity: 15, purchase_cost: 22, sale_price: 35, min_stock_alert: 5, notes: 'صنف افتراضي قابل للتعديل', created_at: formatLocalDate(new Date()), updated_at: formatLocalDate(new Date()) }
+        ]);
+      }
+      if (localStorage.getItem('db_inventory_transactions') === null) {
+        setTable('inventory_transactions', []);
       }
     } catch (e) {
       console.error('[Migration Error]:', e);
@@ -677,6 +763,41 @@
 
   // Execute non-destructive migration on startup
   runZeroDataLossMigrations();
+
+  // Helper to compute vehicle oil & filter maintenance quota & usage counter
+  function getCarOilQuotaStats(car, maintenanceList, settingsObj) {
+    const sysSettings = settingsObj || getSystemSettings();
+    const defaultQuota = sysSettings.default_oil_quota !== undefined ? parseInt(sysSettings.default_oil_quota, 10) : 3;
+    const quota = (car && car.oil_change_quota !== undefined && car.oil_change_quota !== null && car.oil_change_quota !== '' && !isNaN(parseInt(car.oil_change_quota, 10)))
+      ? Math.max(0, parseInt(car.oil_change_quota, 10))
+      : defaultQuota;
+
+    const resetAfterId = (car && car.oil_quota_reset_after_id) ? parseInt(car.oil_quota_reset_after_id, 10) : 0;
+    const allMaint = Array.isArray(maintenanceList) ? maintenanceList : getTable('maintenance');
+    const oilChanges = allMaint.filter(m =>
+      car && m.car_id == car.id &&
+      (Boolean(m.oil_change) || Boolean(m.filter_change)) &&
+      (!resetAfterId || m.id > resetAfterId)
+    );
+
+    const used = oilChanges.length;
+    const remaining = Math.max(0, quota - used);
+    const isExhausted = used >= quota;
+    const isExceeded = used > quota;
+    const exceededBy = Math.max(0, used - quota);
+
+    return {
+      quota,
+      used,
+      remaining,
+      is_exhausted: isExhausted,
+      is_exceeded: isExceeded,
+      exceeded_by: exceededBy,
+      display: `${used} من ${quota}`,
+      next_sequence: used + 1,
+      will_next_exceed: (used + 1) > quota
+    };
+  }
 
   // Helper to compute weeks count for a contract based on auto recurring calculation & manual rollover
   function getContractWeeksCount(c) {
@@ -721,8 +842,11 @@
       total_debits += parseFloat(v.amount || 0);
     });
 
-    // Maintenance (Netting & driver charges)
+    // Maintenance (Netting & driver charges, including exceeded oil/filter quota debts)
     const maints = maintenance.filter(m => {
+      if (m.driver_id !== undefined && m.driver_id !== null && m.driver_id !== '') {
+        return m.driver_id == d.id;
+      }
       return driverContracts.some(c => c.car_id == m.car_id);
     });
     maints.forEach(m => {
@@ -949,6 +1073,14 @@
             } else if (path.startsWith('/api/maintenance')) {
               reqModule = 'maintenance';
               reqAction = method === 'POST' ? 'create' : (method === 'PUT' ? 'edit' : (method === 'DELETE' ? 'delete' : 'view'));
+            } else if (path.startsWith('/api/inventory')) {
+              if (method === 'GET' && window.MasaratAuth && (window.MasaratAuth.hasPermission('inventory', 'view') || window.MasaratAuth.hasPermission('maintenance', 'view'))) {
+                reqModule = null;
+                reqAction = null;
+              } else {
+                reqModule = 'inventory';
+                reqAction = method === 'POST' ? 'create' : (method === 'PUT' ? 'edit' : (method === 'DELETE' ? 'delete' : 'view'));
+              }
             } else if (path.startsWith('/api/downtimes') || path.startsWith('/api/downtime')) {
               reqModule = 'downtime';
               reqAction = method === 'POST' ? 'create' : (method === 'PUT' ? 'edit' : (method === 'DELETE' ? 'delete' : 'view'));
@@ -1171,19 +1303,43 @@
         
         // GET /api/settings
         else if (path === '/api/settings' && method === 'GET') {
-          const settings = JSON.parse(localStorage.getItem('db_settings') || '{"vat_number":"310123456700003","weekly_due_day":0,"auto_recurring_enabled":1}');
-          responseData = settings;
+          responseData = getSystemSettings();
         }
         
         // POST /api/settings
         else if (path === '/api/settings' && method === 'POST') {
-          localStorage.setItem('db_settings', JSON.stringify({ 
-            vat_number: body.vat_number, 
-            weekly_due_day: parseInt(body.weekly_due_day || 0),
-            auto_recurring_enabled: body.auto_recurring_enabled !== undefined ? parseInt(body.auto_recurring_enabled) : 1
-          }));
-          logActivity(currentUsername, 'UPDATE_SETTINGS', `تم تحديث إعدادات المؤسسة والرقم الضريبي (${body.vat_number || ''})`);
-          responseData = { message: 'تم حفظ الإعدادات بنجاح' };
+          const existingSettings = getSystemSettings();
+          const updatedSettings = {
+            ...existingSettings,
+            vat_number: body.vat_number !== undefined ? String(body.vat_number).trim() : existingSettings.vat_number,
+            weekly_due_day: body.weekly_due_day !== undefined ? parseInt(body.weekly_due_day || 0, 10) : existingSettings.weekly_due_day,
+            auto_recurring_enabled: body.auto_recurring_enabled !== undefined ? parseInt(body.auto_recurring_enabled, 10) : existingSettings.auto_recurring_enabled,
+            default_oil_quota: (body.default_oil_quota !== undefined && body.default_oil_quota !== '' && !isNaN(parseInt(body.default_oil_quota, 10)))
+              ? Math.max(0, parseInt(body.default_oil_quota, 10))
+              : existingSettings.default_oil_quota,
+            default_oil_sale_price: (body.default_oil_sale_price !== undefined && body.default_oil_sale_price !== '' && !isNaN(parseFloat(body.default_oil_sale_price)))
+              ? Math.max(0, parseFloat(body.default_oil_sale_price))
+              : existingSettings.default_oil_sale_price,
+            default_filter_sale_price: (body.default_filter_sale_price !== undefined && body.default_filter_sale_price !== '' && !isNaN(parseFloat(body.default_filter_sale_price)))
+              ? Math.max(0, parseFloat(body.default_filter_sale_price))
+              : existingSettings.default_filter_sale_price,
+            company_name: body.company_name !== undefined ? (String(body.company_name).trim() || existingSettings.company_name) : existingSettings.company_name,
+            company_legal_name: body.company_legal_name !== undefined ? (String(body.company_legal_name).trim() || existingSettings.company_legal_name) : existingSettings.company_legal_name,
+            company_subtitle: body.company_subtitle !== undefined ? String(body.company_subtitle).trim() : existingSettings.company_subtitle,
+            company_cr_number: body.company_cr_number !== undefined ? String(body.company_cr_number).trim() : existingSettings.company_cr_number,
+            company_phone: body.company_phone !== undefined ? String(body.company_phone).trim() : existingSettings.company_phone,
+            company_address: body.company_address !== undefined ? String(body.company_address).trim() : existingSettings.company_address
+          };
+          localStorage.setItem('db_settings', JSON.stringify(updatedSettings));
+
+          if (body.apply_quota_to_all_cars) {
+            const cars = getTable('cars');
+            cars.forEach(c => { c.oil_change_quota = updatedSettings.default_oil_quota; });
+            setTable('cars', cars);
+          }
+
+          logActivity(currentUsername, 'UPDATE_SETTINGS', `تم تحديث إعدادات المنشأة (${updatedSettings.company_name}) والرقم الضريبي وحصة الزيت الافتراضية (${updatedSettings.default_oil_quota})`);
+          responseData = { message: 'تم حفظ الإعدادات بنجاح', settings: updatedSettings };
         }
         
         // DELETE /api/clear-all
@@ -1191,9 +1347,9 @@
           TABLES.forEach(table => {
             localStorage.setItem('db_' + table, '[]');
           });
-          localStorage.setItem('db_settings', JSON.stringify({ vat_number: '310123456700003', weekly_due_day: 6 }));
+          localStorage.setItem('db_settings', JSON.stringify(DEFAULT_SYSTEM_SETTINGS));
           logActivity(currentUsername, 'CLEAR_DATABASE', 'تم تفريغ كافة سجلات وبيانات النظام بالكامل');
-          responseData = { message: 'All data cleared successfully' };
+          responseData = { message: 'تم تفريغ جميع البيانات بنجاح' };
         }
         
         // GET /api/cars
@@ -1201,6 +1357,8 @@
           const cars = getTable('cars');
           const drivers = getTable('drivers');
           const contracts = getTable('contracts');
+          const allMaintenance = getTable('maintenance');
+          const sysSettings = getSystemSettings();
 
           responseData = cars.map(car => {
             const assignedIds = Array.isArray(car.assigned_driver_ids) ? [...car.assigned_driver_ids] : [];
@@ -1216,8 +1374,17 @@
               return d ? { id: d.id, name: d.name, phone: d.phone, national_id: d.national_id } : null;
             }).filter(Boolean);
 
+            const quotaStats = getCarOilQuotaStats(car, allMaintenance, sysSettings);
+
             return {
               ...car,
+              oil_change_quota: quotaStats.quota,
+              oil_changes_used: quotaStats.used,
+              oil_quota_remaining: quotaStats.remaining,
+              oil_quota_exhausted: quotaStats.is_exhausted,
+              oil_quota_exceeded: quotaStats.is_exceeded,
+              oil_quota_display: quotaStats.display,
+              oil_quota_stats: quotaStats,
               assigned_driver_ids: assignedIds,
               assigned_drivers: assignedDrivers,
               assigned_drivers_names: assignedDrivers.map(d => d.name).join('، ') || 'غير مسند'
@@ -1228,21 +1395,47 @@
         // POST /api/cars
         else if (path === '/api/cars' && method === 'POST') {
           const cars = getTable('cars');
+          const sysSettings = getSystemSettings();
           const nextId = cars.length > 0 ? Math.max(...cars.map(c => c.id)) + 1 : 1;
           const assigned_driver_ids = Array.isArray(body.assigned_driver_ids) 
             ? body.assigned_driver_ids.map(Number).filter(n => !isNaN(n))
             : (body.driver_id ? [parseInt(body.driver_id)] : []);
+          const oil_change_quota = (body.oil_change_quota !== undefined && body.oil_change_quota !== '' && !isNaN(parseInt(body.oil_change_quota, 10)))
+            ? Math.max(0, parseInt(body.oil_change_quota, 10))
+            : sysSettings.default_oil_quota;
           const newCar = { 
             id: nextId, 
             ...body, 
+            oil_change_quota,
             assigned_driver_ids
           };
           cars.push(newCar);
           setTable('cars', cars);
-          logActivity(currentUsername, 'ADD_VEHICLE', `تمت إضافة مركبة جديدة: [${newCar.company || ''} ${newCar.model || ''} - ${newCar.plate_number || ''}] رقم #${nextId}`);
+          logActivity(currentUsername, 'ADD_VEHICLE', `تمت إضافة مركبة جديدة: [${newCar.company || ''} ${newCar.model || ''} - ${newCar.plate_number || ''}] رقم #${nextId} بحصة زيت وسيفون (${oil_change_quota})`);
           responseData = { message: 'تمت إضافة المركبة بنجاح', id: nextId, car: newCar };
         }
         
+        // POST /api/cars/:id/reset-oil-quota
+        else if (path.startsWith('/api/cars/') && path.endsWith('/reset-oil-quota') && method === 'POST') {
+          const id = parseInt(path.split('/')[3]);
+          const cars = getTable('cars');
+          const carIndex = cars.findIndex(c => c.id === id);
+          if (carIndex === -1) {
+            status = 404;
+            responseData = { error: 'المركبة غير موجودة' };
+          } else {
+            const carMaints = getTable('maintenance').filter(m => m.car_id === id);
+            const maxMaintId = carMaints.length > 0 ? Math.max(...carMaints.map(m => m.id || 0)) : 0;
+            cars[carIndex].oil_quota_reset_after_id = maxMaintId;
+            if (body.oil_change_quota !== undefined && body.oil_change_quota !== '' && !isNaN(parseInt(body.oil_change_quota, 10))) {
+              cars[carIndex].oil_change_quota = Math.max(0, parseInt(body.oil_change_quota, 10));
+            }
+            setTable('cars', cars);
+            logActivity(currentUsername, 'EDIT_VEHICLE', `تم بدء دورة حصة زيت وسيفون جديدة للمركبة #${id} (${cars[carIndex].plate_number || ''}) مع حفظ السجلات السابقة`);
+            responseData = { message: 'تم بدء دورة حصة تغيير زيت وسيفون جديدة للمركبة بنجاح', car: cars[carIndex] };
+          }
+        }
+
         // GET /api/cars/:id or PUT /api/cars/:id
         else if (path.startsWith('/api/cars/')) {
           const id = parseInt(path.split('/')[3]);
@@ -1255,10 +1448,12 @@
               responseData = { error: 'المركبة غير موجودة' };
             } else {
               const car = cars[carIndex];
-              const maintenance = getTable('maintenance').filter(m => m.car_id === id);
+              const allMaintenance = getTable('maintenance');
+              const maintenance = allMaintenance.filter(m => m.car_id === id);
               const documents = getTable('car_documents').filter(d => d.car_id === id);
               const contracts = getTable('contracts').filter(c => c.car_id === id);
               const allDrivers = getTable('drivers');
+              const quotaStats = getCarOilQuotaStats(car, allMaintenance, getSystemSettings());
 
               const assignedIds = Array.isArray(car.assigned_driver_ids) ? [...car.assigned_driver_ids] : [];
               contracts.forEach(c => {
@@ -1283,6 +1478,13 @@
               const current_driver = assignedDrivers[0] || null;
               responseData = { 
                 ...car, 
+                oil_change_quota: quotaStats.quota,
+                oil_changes_used: quotaStats.used,
+                oil_quota_remaining: quotaStats.remaining,
+                oil_quota_exhausted: quotaStats.is_exhausted,
+                oil_quota_exceeded: quotaStats.is_exceeded,
+                oil_quota_display: quotaStats.display,
+                oil_quota_stats: quotaStats,
                 assigned_driver_ids: assignedIds,
                 assigned_drivers: assignedDrivers,
                 maintenance, 
@@ -1299,14 +1501,18 @@
               const assigned_driver_ids = body.assigned_driver_ids !== undefined
                 ? (Array.isArray(body.assigned_driver_ids) ? body.assigned_driver_ids.map(Number).filter(n => !isNaN(n)) : [])
                 : (cars[carIndex].assigned_driver_ids || []);
+              const oil_change_quota = (body.oil_change_quota !== undefined && body.oil_change_quota !== '' && !isNaN(parseInt(body.oil_change_quota, 10)))
+                ? Math.max(0, parseInt(body.oil_change_quota, 10))
+                : (cars[carIndex].oil_change_quota !== undefined ? cars[carIndex].oil_change_quota : getSystemSettings().default_oil_quota);
               cars[carIndex] = { 
                 ...cars[carIndex], 
                 ...body, 
                 id,
+                oil_change_quota,
                 assigned_driver_ids
               };
               setTable('cars', cars);
-              logActivity(currentUsername, 'EDIT_VEHICLE', `تم تعديل بيانات المركبة رقم #${id} (${cars[carIndex].plate_number || ''})`);
+              logActivity(currentUsername, 'EDIT_VEHICLE', `تم تعديل بيانات المركبة رقم #${id} (${cars[carIndex].plate_number || ''}) - حصة الزيت: ${oil_change_quota}`);
               responseData = { message: 'تم تحديث بيانات المركبة بنجاح', car: cars[carIndex] };
             }
           } else if (method === 'DELETE') {
@@ -1392,35 +1598,48 @@
                   });
                   current_week_required += parseFloat(v.amount || 0);
                 });
-                
-                const maintenance = getTable('maintenance').filter(m => {
-                  return contracts.some(c => c.car_id === m.car_id);
-                });
-                maintenance.forEach(m => {
-                  if (parseFloat(m.amount_from_driver || 0) > 0) {
-                    statements.push({
-                      id: `maint-driver-${m.id}`,
-                      date: m.maintenance_date || m.invoice_date || contracts[0].start_date,
-                      description: `تحمل تكلفة صيانة (${m.description || ''}) - أجرة الصيانة: ${m.labor_cost || 0}`,
-                      debit: parseFloat(m.amount_from_driver || 0),
-                      credit: 0,
-                      category: 'maintenance'
-                    });
-                    current_week_required += parseFloat(m.amount_from_driver || 0);
-                  }
-                  if (parseFloat(m.deducted_from_weekly || 0) > 0) {
-                    statements.push({
-                      id: `maint-deduct-${m.id}`,
-                      date: m.maintenance_date || m.invoice_date || contracts[0].start_date,
-                      description: `خصم تعويض صيانة من المطلوب (${m.description || ''})`,
-                      debit: 0,
-                      credit: parseFloat(m.deducted_from_weekly || 0),
-                      category: 'maintenance'
-                    });
-                    current_week_required -= parseFloat(m.deducted_from_weekly || 0);
-                  }
-                });
               }
+
+              // Maintenance records linked directly to driver_id or via driver's contracts
+              const maintenance = getTable('maintenance').filter(m => {
+                if (m.driver_id !== undefined && m.driver_id !== null && m.driver_id !== '') {
+                  return m.driver_id == id;
+                }
+                return contracts.some(c => c.car_id === m.car_id);
+              });
+              maintenance.forEach(m => {
+                const defaultDate = (contracts.length > 0 && contracts[0].start_date) ? contracts[0].start_date : formatLocalDate(new Date());
+                if (parseFloat(m.amount_from_driver || 0) > 0) {
+                  const isQuotaExceeded = m.quota_status === 'exceeded';
+                  const descText = isQuotaExceeded
+                    ? `${m.description || 'تغيير زيت وسيفون'} (${m.quota_status_label || 'تجاوز الحصة - على حساب السائق/العميل'})`
+                    : `تحمل تكلفة صيانة (${m.description || ''}) - أجرة الصيانة: ${m.labor_cost || 0}`;
+                  statements.push({
+                    id: `maint-driver-${m.id}`,
+                    date: m.maintenance_date || m.invoice_date || defaultDate,
+                    description: descText,
+                    debit: parseFloat(m.amount_from_driver || 0),
+                    credit: 0,
+                    category: 'maintenance',
+                    quota_status: m.quota_status || null,
+                    quota_status_label: m.quota_status_label || null,
+                    quota_sequence: m.quota_sequence || null,
+                    quota_limit: m.quota_limit || null
+                  });
+                  current_week_required += parseFloat(m.amount_from_driver || 0);
+                }
+                if (parseFloat(m.deducted_from_weekly || 0) > 0) {
+                  statements.push({
+                    id: `maint-deduct-${m.id}`,
+                    date: m.maintenance_date || m.invoice_date || defaultDate,
+                    description: `خصم تعويض صيانة من المطلوب (${m.description || ''})`,
+                    debit: 0,
+                    credit: parseFloat(m.deducted_from_weekly || 0),
+                    category: 'maintenance'
+                  });
+                  current_week_required -= parseFloat(m.deducted_from_weekly || 0);
+                }
+              });
 
               // Downtime records for this driver
               const downtimes = getTable('downtimes').filter(dt => dt.driver_id === id);
@@ -1597,12 +1816,17 @@
           const contracts = getTable('contracts');
           const drivers = getTable('drivers');
           const cars = getTable('cars');
+          const allMaint = getTable('maintenance');
+          const sysSettings = getSystemSettings();
           
           responseData = contracts.map(c => {
             const driver = drivers.find(d => d.id == c.driver_id);
             const car = cars.find(car => car.id == c.car_id);
+            const quotaStats = car ? getCarOilQuotaStats(car, allMaint, sysSettings) : null;
             return {
               ...c,
+              oil_change_quota: c.oil_change_quota !== undefined ? c.oil_change_quota : (quotaStats ? quotaStats.quota : sysSettings.default_oil_quota),
+              oil_quota_display: quotaStats ? quotaStats.display : `0 من ${c.oil_change_quota || sysSettings.default_oil_quota}`,
               driver_name: driver ? driver.name : 'غير معروف',
               plate_number: car ? car.plate_number : 'غير معروف'
             };
@@ -1612,10 +1836,23 @@
         // POST /api/contracts
         else if (path === '/api/contracts' && method === 'POST') {
           const contracts = getTable('contracts');
+          const cars = getTable('cars');
+          const sysSettings = getSystemSettings();
           const nextId = contracts.length > 0 ? Math.max(...contracts.map(c => c.id)) + 1 : 1;
+          const targetCarIdx = cars.findIndex(c => c.id == body.car_id);
+          const resolvedQuota = (body.oil_change_quota !== undefined && body.oil_change_quota !== '' && !isNaN(parseInt(body.oil_change_quota, 10)))
+            ? Math.max(0, parseInt(body.oil_change_quota, 10))
+            : (targetCarIdx !== -1 && cars[targetCarIdx].oil_change_quota !== undefined ? cars[targetCarIdx].oil_change_quota : sysSettings.default_oil_quota);
+
+          if (targetCarIdx !== -1 && body.oil_change_quota !== undefined && body.oil_change_quota !== '') {
+            cars[targetCarIdx].oil_change_quota = resolvedQuota;
+            setTable('cars', cars);
+          }
+
           const newContract = { 
             id: nextId, 
             ...body, 
+            oil_change_quota: resolvedQuota,
             rollover_count: 0, 
             last_rollover_date: body.start_date 
           };
@@ -1643,7 +1880,7 @@
           setTable('vouchers', vouchers);
           
           logActivity(currentUsername, 'CREATE_CONTRACT', `تم إنشاء عقد تشغيل جديد رقم #${nextId} للسائق #${body.driver_id} والمركبة #${body.car_id}`);
-          responseData = { message: 'Contract created and voucher auto-generated', id: nextId };
+          responseData = { message: 'تم اعتماد العقد وإنشاء السند بنجاح', id: nextId };
         }
         
         // DELETE /api/contracts/:id
@@ -1655,10 +1892,10 @@
             contracts.splice(index, 1);
             setTable('contracts', contracts);
             logActivity(currentUsername, 'DELETE_CONTRACT', `تم حذف عقد التشغيل رقم #${id}`);
-            responseData = { message: 'Deleted successfully' };
+            responseData = { message: 'تم الحذف بنجاح' };
           } else {
             status = 404;
-            responseData = { error: 'Record not found' };
+            responseData = { error: 'السجل غير موجود' };
           }
         }
         
@@ -1693,43 +1930,653 @@
             responseData = { error: 'Record not found' };
           }
         }
-        
-        // POST /api/maintenance
-        else if (path === '/api/maintenance' && method === 'POST') {
+
+        // ==========================================
+        // OIL & FILTER INVENTORY API ENDPOINTS
+        // ==========================================
+        // GET /api/inventory
+        else if (path === '/api/inventory' && method === 'GET') {
+          const items = getTable('inventory_items');
+          const itemTypeFilter = parsedUrl.searchParams.get('type');
+          let resultItems = items.map(it => {
+            const qty = parseFloat(it.quantity || 0);
+            const minAlert = parseFloat(it.min_stock_alert !== undefined ? it.min_stock_alert : 5);
+            return {
+              ...it,
+              quantity: qty,
+              purchase_cost: parseFloat(it.purchase_cost || 0),
+              sale_price: parseFloat(it.sale_price || 0),
+              min_stock_alert: minAlert,
+              item_type_label: it.item_type === 'oil' ? 'زيت محرك' : 'سيفون (فلتر زيت)',
+              is_out_of_stock: qty <= 0,
+              is_low_stock: qty > 0 && qty <= minAlert
+            };
+          });
+          if (itemTypeFilter === 'oil' || itemTypeFilter === 'filter') {
+            resultItems = resultItems.filter(it => it.item_type === itemTypeFilter);
+          }
+          responseData = resultItems;
+        }
+
+        // GET /api/inventory/transactions
+        else if (path === '/api/inventory/transactions' && method === 'GET') {
+          const txs = getTable('inventory_transactions');
+          const items = getTable('inventory_items');
+          const cars = getTable('cars');
+          const drivers = getTable('drivers');
+
+          responseData = txs.map(t => {
+            const item = items.find(i => i.id == t.item_id);
+            const car = cars.find(c => c.id == t.related_car_id);
+            const driver = drivers.find(d => d.id == t.related_driver_id);
+            return {
+              ...t,
+              item_name: t.item_name || (item ? item.item_name : 'صنف محذوف'),
+              item_type: t.item_type || (item ? item.item_type : 'oil'),
+              item_type_label: (t.item_type || (item ? item.item_type : 'oil')) === 'oil' ? 'زيت' : 'سيفون',
+              car_label: car ? `${car.plate_number} - ${car.company} ${car.model}` : '—',
+              driver_name: driver ? driver.name : '—'
+            };
+          }).reverse();
+        }
+
+        // POST /api/inventory (Create new inventory item + optional initial supply)
+        else if (path === '/api/inventory' && method === 'POST') {
+          const txResult = runInTransaction(() => {
+            const items = getTable('inventory_items');
+            const txs = getTable('inventory_transactions');
+            const itemName = String(body.item_name || '').trim();
+            const itemType = body.item_type === 'filter' ? 'filter' : (body.item_type === 'oil' ? 'oil' : '');
+
+            if (!itemName) {
+              throw new Error('يرجى إدخال اسم الصنف.');
+            }
+            if (!itemType) {
+              throw new Error('يرجى تحديد نوع الصنف (زيت أو سيفون).');
+            }
+
+            const qty = parseFloat(body.quantity || 0);
+            const purchaseCost = parseFloat(body.purchase_cost || 0);
+            const salePrice = parseFloat(body.sale_price || 0);
+            const minAlert = parseFloat(body.min_stock_alert !== undefined && body.min_stock_alert !== '' ? body.min_stock_alert : 5);
+
+            if (isNaN(qty) || qty < 0) {
+              throw new Error('لا يمكن أن تكون الكمية الواردة أقل من الصفر.');
+            }
+            if (isNaN(purchaseCost) || purchaseCost < 0 || isNaN(salePrice) || salePrice < 0) {
+              throw new Error('يرجى إدخال تكلفة شراء وسعر احتساب صحيحين.');
+            }
+
+            const nextId = items.length > 0 ? Math.max(...items.map(i => i.id || 0)) + 1 : 1;
+            const todayStr = formatLocalDate(new Date());
+            const defaultUnit = itemType === 'oil' ? 'عبوة' : 'حبة';
+
+            const newItem = {
+              id: nextId,
+              item_name: itemName,
+              item_type: itemType,
+              brand: String(body.brand || '').trim(),
+              viscosity: String(body.viscosity || '').trim(),
+              unit: String(body.unit || defaultUnit).trim(),
+              quantity: parseFloat(qty.toFixed(2)),
+              purchase_cost: parseFloat(purchaseCost.toFixed(2)),
+              sale_price: parseFloat(salePrice.toFixed(2)),
+              min_stock_alert: parseFloat(minAlert.toFixed(2)),
+              notes: String(body.notes || '').trim(),
+              created_at: todayStr,
+              updated_at: todayStr
+            };
+
+            items.push(newItem);
+            setTable('inventory_items', items);
+
+            if (qty > 0) {
+              const nextTxId = txs.length > 0 ? Math.max(...txs.map(t => t.id || 0)) + 1 : 1;
+              txs.push({
+                id: nextTxId,
+                item_id: nextId,
+                item_name: newItem.item_name,
+                item_type: newItem.item_type,
+                transaction_type: 'supply',
+                transaction_type_label: 'توريد رصيد افتتاحي / وارد جديد',
+                quantity: newItem.quantity,
+                quantity_before: 0,
+                quantity_after: newItem.quantity,
+                unit_cost: newItem.purchase_cost,
+                unit_sale_price: newItem.sale_price,
+                supplier_name: String(body.supplier_name || '').trim(),
+                reference_number: String(body.reference_number || '').trim(),
+                notes: body.notes ? `توريد صنف جديد: ${body.notes}` : 'إضافة صنف جديد وتوريد كمية للمخزون',
+                transaction_date: body.transaction_date || todayStr,
+                created_by: currentUsername,
+                created_at: new Date().toISOString()
+              });
+              setTable('inventory_transactions', txs);
+            }
+
+            return newItem;
+          });
+
+          if (txResult.success) {
+            logActivity(currentUsername, 'ADD_INVENTORY', `تمت إضافة صنف مخزون جديد [${txResult.data.item_name}] بكمية (${txResult.data.quantity})`);
+            responseData = { message: 'تمت إضافة الصنف وتوريد الكمية في المخزون بنجاح', item: txResult.data };
+          } else {
+            status = 400;
+            responseData = { error: txResult.error };
+          }
+        }
+
+        // POST /api/inventory/restock (Supply incoming quantity to existing item)
+        else if (path === '/api/inventory/restock' && method === 'POST') {
+          const txResult = runInTransaction(() => {
+            const items = getTable('inventory_items');
+            const txs = getTable('inventory_transactions');
+            const itemId = parseInt(body.item_id, 10);
+            const idx = items.findIndex(i => i.id === itemId);
+
+            if (idx === -1) {
+              throw new Error('الصنف المحدد غير موجود في المخزون.');
+            }
+
+            const addedQty = parseFloat(body.quantity || 0);
+            if (isNaN(addedQty) || addedQty <= 0) {
+              throw new Error('يرجى إدخال كمية توريد واردة صحيحة أكبر من الصفر.');
+            }
+
+            const item = items[idx];
+            const qtyBefore = parseFloat(item.quantity || 0);
+            const qtyAfter = parseFloat((qtyBefore + addedQty).toFixed(2));
+            const todayStr = formatLocalDate(new Date());
+
+            item.quantity = qtyAfter;
+            if (body.purchase_cost !== undefined && body.purchase_cost !== '' && !isNaN(parseFloat(body.purchase_cost))) {
+              item.purchase_cost = parseFloat(parseFloat(body.purchase_cost).toFixed(2));
+            }
+            if (body.sale_price !== undefined && body.sale_price !== '' && !isNaN(parseFloat(body.sale_price))) {
+              item.sale_price = parseFloat(parseFloat(body.sale_price).toFixed(2));
+            }
+            if (body.min_stock_alert !== undefined && body.min_stock_alert !== '' && !isNaN(parseFloat(body.min_stock_alert))) {
+              item.min_stock_alert = parseFloat(parseFloat(body.min_stock_alert).toFixed(2));
+            }
+            item.updated_at = todayStr;
+            items[idx] = item;
+            setTable('inventory_items', items);
+
+            const nextTxId = txs.length > 0 ? Math.max(...txs.map(t => t.id || 0)) + 1 : 1;
+            txs.push({
+              id: nextTxId,
+              item_id: item.id,
+              item_name: item.item_name,
+              item_type: item.item_type,
+              transaction_type: 'supply',
+              transaction_type_label: 'توريد كمية واردة للمخزون',
+              quantity: addedQty,
+              quantity_before: qtyBefore,
+              quantity_after: qtyAfter,
+              unit_cost: item.purchase_cost,
+              unit_sale_price: item.sale_price,
+              supplier_name: String(body.supplier_name || '').trim(),
+              reference_number: String(body.reference_number || '').trim(),
+              notes: String(body.notes || 'توريد كمية واردة إضافية للمخزون').trim(),
+              transaction_date: body.transaction_date || todayStr,
+              created_by: currentUsername,
+              created_at: new Date().toISOString()
+            });
+            setTable('inventory_transactions', txs);
+
+            return item;
+          });
+
+          if (txResult.success) {
+            logActivity(currentUsername, 'RESTOCK_INVENTORY', `تم توريد كمية إضافية (${body.quantity}) للصنف [${txResult.data.item_name}] — الرصيد الجديد: ${txResult.data.quantity}`);
+            responseData = { message: 'تم توريد الكمية وتحديث رصيد المخزون بنجاح', item: txResult.data };
+          } else {
+            status = 400;
+            responseData = { error: txResult.error };
+          }
+        }
+
+        // PUT /api/inventory/:id or DELETE /api/inventory/:id
+        else if (path.startsWith('/api/inventory/') && path !== '/api/inventory/restock' && path !== '/api/inventory/transactions') {
+          const id = parseInt(path.split('/')[3], 10);
+          if (method === 'PUT') {
+            const txResult = runInTransaction(() => {
+              const items = getTable('inventory_items');
+              const txs = getTable('inventory_transactions');
+              const idx = items.findIndex(i => i.id === id);
+              if (idx === -1) {
+                throw new Error('الصنف غير موجود في المخزون.');
+              }
+
+              const oldItem = items[idx];
+              const qtyBefore = parseFloat(oldItem.quantity || 0);
+              const newQty = body.quantity !== undefined && body.quantity !== '' ? parseFloat(body.quantity) : qtyBefore;
+              if (isNaN(newQty) || newQty < 0) {
+                throw new Error('لا يمكن أن يكون الرصيد أقل من الصفر.');
+              }
+
+              const todayStr = formatLocalDate(new Date());
+              const updatedItem = {
+                ...oldItem,
+                item_name: body.item_name !== undefined ? String(body.item_name).trim() : oldItem.item_name,
+                item_type: (body.item_type === 'oil' || body.item_type === 'filter') ? body.item_type : oldItem.item_type,
+                brand: body.brand !== undefined ? String(body.brand).trim() : (oldItem.brand || ''),
+                viscosity: body.viscosity !== undefined ? String(body.viscosity).trim() : (oldItem.viscosity || ''),
+                unit: body.unit !== undefined ? String(body.unit).trim() : (oldItem.unit || (oldItem.item_type === 'oil' ? 'عبوة' : 'حبة')),
+                quantity: parseFloat(newQty.toFixed(2)),
+                purchase_cost: body.purchase_cost !== undefined ? parseFloat(parseFloat(body.purchase_cost || 0).toFixed(2)) : oldItem.purchase_cost,
+                sale_price: body.sale_price !== undefined ? parseFloat(parseFloat(body.sale_price || 0).toFixed(2)) : oldItem.sale_price,
+                min_stock_alert: body.min_stock_alert !== undefined ? parseFloat(parseFloat(body.min_stock_alert || 0).toFixed(2)) : oldItem.min_stock_alert,
+                notes: body.notes !== undefined ? String(body.notes).trim() : (oldItem.notes || ''),
+                updated_at: todayStr
+              };
+
+              items[idx] = updatedItem;
+              setTable('inventory_items', items);
+
+              if (Math.abs(updatedItem.quantity - qtyBefore) > 0.001) {
+                const nextTxId = txs.length > 0 ? Math.max(...txs.map(t => t.id || 0)) + 1 : 1;
+                txs.push({
+                  id: nextTxId,
+                  item_id: updatedItem.id,
+                  item_name: updatedItem.item_name,
+                  item_type: updatedItem.item_type,
+                  transaction_type: 'adjustment',
+                  transaction_type_label: 'تعديل جردي مباشر للرصيد',
+                  quantity: parseFloat((updatedItem.quantity - qtyBefore).toFixed(2)),
+                  quantity_before: qtyBefore,
+                  quantity_after: updatedItem.quantity,
+                  unit_cost: updatedItem.purchase_cost,
+                  unit_sale_price: updatedItem.sale_price,
+                  notes: 'تعديل بيانات ورصيد الصنف من شاشة إدارة المخزون',
+                  transaction_date: todayStr,
+                  created_by: currentUsername,
+                  created_at: new Date().toISOString()
+                });
+                setTable('inventory_transactions', txs);
+              }
+
+              return updatedItem;
+            });
+
+            if (txResult.success) {
+              logActivity(currentUsername, 'EDIT_INVENTORY', `تم تحديث بيانات صنف المخزون رقم #${id} [${txResult.data.item_name}]`);
+              responseData = { message: 'تم تحديث بيانات الصنف بنجاح', item: txResult.data };
+            } else {
+              status = 400;
+              responseData = { error: txResult.error };
+            }
+          } else if (method === 'DELETE') {
+            const items = getTable('inventory_items');
+            const idx = items.findIndex(i => i.id === id);
+            if (idx === -1) {
+              status = 404;
+              responseData = { error: 'الصنف غير موجود في المخزون' };
+            } else {
+              const deletedName = items[idx].item_name;
+              items.splice(idx, 1);
+              setTable('inventory_items', items);
+              logActivity(currentUsername, 'DELETE_INVENTORY', `تم حذف صنف المخزون رقم #${id} [${deletedName}]`);
+              responseData = { message: 'تم حذف الصنف من المخزون بنجاح' };
+            }
+          }
+        }
+
+        // GET /api/maintenance
+        else if (path === '/api/maintenance' && method === 'GET') {
           const maintenance = getTable('maintenance');
-          const nextId = maintenance.length > 0 ? Math.max(...maintenance.map(m => m.id)) + 1 : 1;
-          const newMaint = {
-            id: nextId,
-            car_id: parseInt(body.car_id),
-            kilometers: parseInt(body.kilometers),
-            oil_change: body.oil_change ? 1 : 0,
-            filter_change: body.filter_change ? 1 : 0,
-            cost: parseFloat(body.cost || 0),
-            labor_cost: parseFloat(body.labor_cost || 0),
-            amount_from_driver: parseFloat(body.amount_from_driver || 0),
-            deducted_from_weekly: parseFloat(body.deducted_from_weekly || 0),
-            description: body.description || '',
-            maintenance_date: body.maintenance_date || new Date().toISOString().split('T')[0]
-          };
-          maintenance.push(newMaint);
-          setTable('maintenance', maintenance);
-          logActivity(currentUsername, 'ADD_MAINTENANCE', `تم تسجيل عملية صيانة للمركبة #${body.car_id} بقيمة ${body.cost || 0} ر.س`);
-          responseData = { message: 'Maintenance added successfully', id: nextId };
+          const cars = getTable('cars');
+          const drivers = getTable('drivers');
+          const contracts = getTable('contracts');
+
+          responseData = maintenance.map(m => {
+            const car = cars.find(c => c.id == m.car_id);
+            let driver = m.driver_id ? drivers.find(d => d.id == m.driver_id) : null;
+            if (!driver && car) {
+              const relContract = contracts.filter(c => c.car_id == car.id).pop();
+              if (relContract) driver = drivers.find(d => d.id == relContract.driver_id);
+              else if (Array.isArray(car.assigned_driver_ids) && car.assigned_driver_ids.length > 0) {
+                driver = drivers.find(d => d.id == car.assigned_driver_ids[0]);
+              }
+            }
+            return {
+              ...m,
+              plate_number: car ? car.plate_number : 'غير معروفة',
+              car_label: car ? `${car.plate_number} - ${car.company} ${car.model}` : `مركبة #${m.car_id}`,
+              driver_name: driver ? driver.name : 'غير محدد'
+            };
+          }).reverse();
         }
         
-        // DELETE /api/maintenance/:id
+        // POST /api/maintenance (Transactional with Quota Counter, Automatic Debt & Inventory Deduction)
+        else if (path === '/api/maintenance' && method === 'POST') {
+          const txResult = runInTransaction(() => {
+            const maintenance = getTable('maintenance');
+            const cars = getTable('cars');
+            const contracts = getTable('contracts');
+            const drivers = getTable('drivers');
+            const inventoryItems = getTable('inventory_items');
+            const inventoryTxs = getTable('inventory_transactions');
+            const sysSettings = getSystemSettings();
+
+            const carId = parseInt(body.car_id, 10);
+            const car = cars.find(c => c.id === carId);
+            if (!car) {
+              throw new Error('يرجى اختيار مركبة صحيحة مسجلة في النظام.');
+            }
+
+            // Resolve linked driver (explicit -> active contract -> car assigned driver)
+            let driverId = body.driver_id ? parseInt(body.driver_id, 10) : null;
+            if (!driverId) {
+              const carContracts = contracts.filter(c => c.car_id === carId);
+              if (carContracts.length > 0) {
+                driverId = parseInt(carContracts[carContracts.length - 1].driver_id, 10);
+              } else if (Array.isArray(car.assigned_driver_ids) && car.assigned_driver_ids.length > 0) {
+                driverId = parseInt(car.assigned_driver_ids[0], 10);
+              }
+            }
+
+            const hasOilChange = Boolean(body.oil_change);
+            const hasFilterChange = Boolean(body.filter_change);
+            const isOilOrFilterOp = hasOilChange || hasFilterChange;
+            const maintDate = body.maintenance_date || formatLocalDate(new Date());
+
+            // 1. Validate & deduct inventory automatically for Oil & Filter
+            const inventoryDeductions = [];
+            let invPurchaseCostTotal = 0;
+            let invSalePriceTotal = 0;
+            const consumedLabels = [];
+
+            if (hasOilChange) {
+              if (!body.oil_item_id) {
+                throw new Error('يرجى اختيار صنف الزيت من قائمة المخزون لإتمام عملية تغيير الزيت وخصم الكمية تلقائياً.');
+              }
+              const oilIdx = inventoryItems.findIndex(i => i.id == body.oil_item_id && i.item_type === 'oil');
+              if (oilIdx === -1) {
+                throw new Error('صنف الزيت المختار غير موجود في المخزون.');
+              }
+              const oilItem = inventoryItems[oilIdx];
+              const availOil = parseFloat(oilItem.quantity || 0);
+              const reqOilQty = parseFloat(body.oil_quantity || 1);
+
+              if (availOil <= 0) {
+                throw new Error(`عذراً، لا يمكن إتمام عملية الصيانة: رصيد صنف الزيت المختار (${oilItem.item_name}) يساوي صفراً وقد نفدت الكمية من المخزون.`);
+              }
+              if (reqOilQty <= 0) {
+                throw new Error('يرجى تحديد كمية زيت صحيحة أكبر من الصفر.');
+              }
+              if (availOil < reqOilQty) {
+                throw new Error(`عذراً، الكمية المطلوبة من الزيت (${reqOilQty}) تتجاوز الرصيد المتاح حالياً في المخزون (${availOil}).`);
+              }
+
+              const afterOil = parseFloat((availOil - reqOilQty).toFixed(2));
+              oilItem.quantity = afterOil;
+              oilItem.updated_at = maintDate;
+              inventoryItems[oilIdx] = oilItem;
+
+              invPurchaseCostTotal += parseFloat((parseFloat(oilItem.purchase_cost || 0) * reqOilQty).toFixed(2));
+              invSalePriceTotal += parseFloat((parseFloat(oilItem.sale_price || 0) * reqOilQty).toFixed(2));
+              consumedLabels.push(`زيت: ${oilItem.item_name} (الكمية: ${reqOilQty})`);
+              inventoryDeductions.push({
+                item_id: oilItem.id,
+                item_name: oilItem.item_name,
+                item_type: 'oil',
+                quantity: reqOilQty,
+                qty_before: availOil,
+                qty_after: afterOil,
+                unit_cost: parseFloat(oilItem.purchase_cost || 0),
+                unit_sale_price: parseFloat(oilItem.sale_price || 0)
+              });
+            }
+
+            if (hasFilterChange) {
+              if (!body.filter_item_id) {
+                throw new Error('يرجى اختيار صنف السيفون (فلتر الزيت) من قائمة المخزون لإتمام العملية وخصم الكمية تلقائياً.');
+              }
+              const filterIdx = inventoryItems.findIndex(i => i.id == body.filter_item_id && i.item_type === 'filter');
+              if (filterIdx === -1) {
+                throw new Error('صنف السيفون المختار غير موجود في المخزون.');
+              }
+              const filterItem = inventoryItems[filterIdx];
+              const availFilter = parseFloat(filterItem.quantity || 0);
+              const reqFilterQty = parseFloat(body.filter_quantity || 1);
+
+              if (availFilter <= 0) {
+                throw new Error(`عذراً، لا يمكن إتمام عملية الصيانة: رصيد صنف السيفون المختار (${filterItem.item_name}) يساوي صفراً وقد نفدت الكمية من المخزون.`);
+              }
+              if (reqFilterQty <= 0) {
+                throw new Error('يرجى تحديد كمية سيفون صحيحة أكبر من الصفر.');
+              }
+              if (availFilter < reqFilterQty) {
+                throw new Error(`عذراً، الكمية المطلوبة من السيفون (${reqFilterQty}) تتجاوز الرصيد المتاح حالياً في المخزون (${availFilter}).`);
+              }
+
+              const afterFilter = parseFloat((availFilter - reqFilterQty).toFixed(2));
+              filterItem.quantity = afterFilter;
+              filterItem.updated_at = maintDate;
+              inventoryItems[filterIdx] = filterItem;
+
+              invPurchaseCostTotal += parseFloat((parseFloat(filterItem.purchase_cost || 0) * reqFilterQty).toFixed(2));
+              invSalePriceTotal += parseFloat((parseFloat(filterItem.sale_price || 0) * reqFilterQty).toFixed(2));
+              consumedLabels.push(`سيفون: ${filterItem.item_name} (الكمية: ${reqFilterQty})`);
+              inventoryDeductions.push({
+                item_id: filterItem.id,
+                item_name: filterItem.item_name,
+                item_type: 'filter',
+                quantity: reqFilterQty,
+                qty_before: availFilter,
+                qty_after: afterFilter,
+                unit_cost: parseFloat(filterItem.purchase_cost || 0),
+                unit_sale_price: parseFloat(filterItem.sale_price || 0)
+              });
+            }
+
+            // 2. Calculate Oil & Filter Maintenance Quota & Automatic Driver Debt
+            const quotaStats = getCarOilQuotaStats(car, maintenance, sysSettings);
+            let quotaSequence = null;
+            let quotaLimit = quotaStats.quota;
+            let quotaStatus = 'not_applicable';
+            let quotaStatusLabel = 'صيانة عامة';
+            let isQuotaExceeded = false;
+
+            const laborCost = parseFloat(body.labor_cost || 0);
+            let finalPartsCost = body.cost !== undefined && parseFloat(body.cost) > 0
+              ? parseFloat(body.cost)
+              : parseFloat(invPurchaseCostTotal.toFixed(2));
+            let finalAmountFromDriver = parseFloat(body.amount_from_driver || 0);
+            let finalDeductedFromWeekly = parseFloat(body.deducted_from_weekly || 0);
+
+            if (isOilOrFilterOp) {
+              quotaSequence = quotaStats.used + 1;
+              quotaLimit = quotaStats.quota;
+
+              if (quotaSequence > quotaLimit) {
+                isQuotaExceeded = true;
+                quotaStatus = 'exceeded';
+                quotaStatusLabel = 'تجاوز الحصة - على حساب السائق/العميل';
+
+                if (!driverId) {
+                  throw new Error('هذه المركبة تجاوزت الحصة المجانية لتغيير الزيت والسيفون، يرجى تحديد السائق أو المستأجر المرتبط بالمركبة لتسجيل التكلفة كمديونية على حسابه المالي.');
+                }
+
+                const calculatedDebt = parseFloat((invSalePriceTotal + laborCost).toFixed(2));
+                const fallbackDebt = parseFloat((finalPartsCost + laborCost).toFixed(2));
+                const autoDebt = calculatedDebt > 0 ? calculatedDebt : fallbackDebt;
+
+                if (!finalAmountFromDriver || finalAmountFromDriver <= 0) {
+                  finalAmountFromDriver = autoDebt;
+                }
+                finalDeductedFromWeekly = 0;
+              } else {
+                isQuotaExceeded = false;
+                quotaStatus = 'included';
+                quotaStatusLabel = 'ضمن الحصة المشمولة';
+              }
+            }
+
+            const nextId = maintenance.length > 0 ? Math.max(...maintenance.map(m => m.id || 0)) + 1 : 1;
+
+            let autoDescParts = [];
+            if (body.description && String(body.description).trim()) {
+              autoDescParts.push(String(body.description).trim());
+            }
+            if (consumedLabels.length > 0) {
+              autoDescParts.push(consumedLabels.join(' + '));
+            }
+            if (isOilOrFilterOp) {
+              autoDescParts.push(`العداد: ${quotaSequence} من ${quotaLimit} (${quotaStatusLabel})`);
+            }
+            const finalDescription = autoDescParts.join(' — ') || 'صيانة دورية للمركبة';
+
+            const newMaint = {
+              id: nextId,
+              car_id: carId,
+              driver_id: driverId || null,
+              kilometers: parseInt(body.kilometers || 0, 10),
+              oil_change: hasOilChange ? 1 : 0,
+              filter_change: hasFilterChange ? 1 : 0,
+              oil_item_id: hasOilChange && body.oil_item_id ? parseInt(body.oil_item_id, 10) : null,
+              oil_quantity: hasOilChange ? parseFloat(body.oil_quantity || 1) : 0,
+              filter_item_id: hasFilterChange && body.filter_item_id ? parseInt(body.filter_item_id, 10) : null,
+              filter_quantity: hasFilterChange ? parseFloat(body.filter_quantity || 1) : 0,
+              inventory_deductions: inventoryDeductions,
+              quota_sequence: quotaSequence,
+              quota_limit: quotaLimit,
+              quota_status: quotaStatus,
+              quota_status_label: quotaStatusLabel,
+              cost: finalPartsCost,
+              labor_cost: laborCost,
+              amount_from_driver: finalAmountFromDriver,
+              deducted_from_weekly: finalDeductedFromWeekly,
+              description: finalDescription,
+              maintenance_date: maintDate
+            };
+
+            maintenance.push(newMaint);
+            setTable('maintenance', maintenance);
+
+            if (inventoryDeductions.length > 0) {
+              setTable('inventory_items', inventoryItems);
+              let nextTxId = inventoryTxs.length > 0 ? Math.max(...inventoryTxs.map(t => t.id || 0)) + 1 : 1;
+              inventoryDeductions.forEach(ded => {
+                inventoryTxs.push({
+                  id: nextTxId++,
+                  item_id: ded.item_id,
+                  item_name: ded.item_name,
+                  item_type: ded.item_type,
+                  transaction_type: 'maintenance_deduction',
+                  transaction_type_label: isQuotaExceeded
+                    ? 'صرف صيانة تلقائي (تجاوز الحصة - مديونية على السائق)'
+                    : 'صرف صيانة تلقائي (ضمن الحصة المشمولة للمركبة)',
+                  quantity: ded.quantity,
+                  quantity_before: ded.qty_before,
+                  quantity_after: ded.qty_after,
+                  unit_cost: ded.unit_cost,
+                  unit_sale_price: ded.unit_sale_price,
+                  related_maintenance_id: nextId,
+                  related_car_id: carId,
+                  related_driver_id: driverId || null,
+                  notes: `خصم تلقائي لصيانة المركبة (${car.plate_number}) — التغيير ${quotaSequence} من ${quotaLimit}`,
+                  transaction_date: maintDate,
+                  created_by: currentUsername,
+                  created_at: new Date().toISOString()
+                });
+              });
+              setTable('inventory_transactions', inventoryTxs);
+            }
+
+            const driverObj = driverId ? drivers.find(d => d.id === driverId) : null;
+            return {
+              maintenance: newMaint,
+              car_plate: car.plate_number,
+              driver_name: driverObj ? driverObj.name : null,
+              is_quota_exceeded: isQuotaExceeded,
+              quota_display: isOilOrFilterOp ? `${quotaSequence} من ${quotaLimit}` : null
+            };
+          });
+
+          if (txResult.success) {
+            const d = txResult.data;
+            const m = d.maintenance;
+            const logMsg = d.is_quota_exceeded
+              ? `تم تسجيل تغيير زيت وسيفون للمركبة [${d.car_plate}] (${d.quota_display} - تجاوز الحصة) وقيد مديونية بقيمة ${m.amount_from_driver} ر.س على السائق [${d.driver_name || m.driver_id}]`
+              : `تم تسجيل عملية صيانة للمركبة [${d.car_plate}]${d.quota_display ? ` (عداد الحصة: ${d.quota_display})` : ''} بتكلفة ${m.cost || 0} ر.س`;
+            logActivity(currentUsername, 'ADD_MAINTENANCE', logMsg);
+            responseData = {
+              message: d.is_quota_exceeded
+                ? `تم حفظ العملية وتحديث العداد (${d.quota_display}) وتسجيل مديونية بمبلغ ${m.amount_from_driver} ريال على حساب السائق (${d.driver_name || ''}) وخصم الأصناف من المخزون.`
+                : `تم حفظ عملية الصيانة بنجاح${d.quota_display ? ` وتحديث عداد المركبة (${d.quota_display})` : ''} وخصم الكمية من المخزون.`,
+              id: m.id,
+              ...d
+            };
+          } else {
+            status = 400;
+            responseData = { error: txResult.error };
+          }
+        }
+        
+        // DELETE /api/maintenance/:id (Transactional with Inventory Restoration)
         else if (path.startsWith('/api/maintenance/') && method === 'DELETE') {
-          const id = parseInt(path.split('/')[3]);
-          const maintenance = getTable('maintenance');
-          const index = maintenance.findIndex(m => m.id === id);
-          if (index !== -1) {
+          const id = parseInt(path.split('/')[3], 10);
+          const txResult = runInTransaction(() => {
+            const maintenance = getTable('maintenance');
+            const index = maintenance.findIndex(m => m.id === id);
+            if (index === -1) {
+              throw new Error('سجل الصيانة غير موجود');
+            }
+            const targetMaint = maintenance[index];
+            if (Array.isArray(targetMaint.inventory_deductions) && targetMaint.inventory_deductions.length > 0) {
+              const items = getTable('inventory_items');
+              const txs = getTable('inventory_transactions');
+              let nextTxId = txs.length > 0 ? Math.max(...txs.map(t => t.id || 0)) + 1 : 1;
+              const todayStr = formatLocalDate(new Date());
+
+              targetMaint.inventory_deductions.forEach(ded => {
+                const itemIdx = items.findIndex(i => i.id == ded.item_id);
+                if (itemIdx !== -1) {
+                  const before = parseFloat(items[itemIdx].quantity || 0);
+                  const restored = parseFloat((before + parseFloat(ded.quantity || 0)).toFixed(2));
+                  items[itemIdx].quantity = restored;
+                  items[itemIdx].updated_at = todayStr;
+
+                  txs.push({
+                    id: nextTxId++,
+                    item_id: items[itemIdx].id,
+                    item_name: items[itemIdx].item_name,
+                    item_type: items[itemIdx].item_type,
+                    transaction_type: 'reversal',
+                    transaction_type_label: 'استرجاع تلقائي للمخزون (حذف صيانة)',
+                    quantity: parseFloat(ded.quantity || 0),
+                    quantity_before: before,
+                    quantity_after: restored,
+                    unit_cost: ded.unit_cost || items[itemIdx].purchase_cost,
+                    unit_sale_price: ded.unit_sale_price || items[itemIdx].sale_price,
+                    related_maintenance_id: id,
+                    related_car_id: targetMaint.car_id,
+                    related_driver_id: targetMaint.driver_id || null,
+                    notes: `إعادة الكمية للمخزون إثر حذف سجل الصيانة رقم #${id}`,
+                    transaction_date: todayStr,
+                    created_by: currentUsername,
+                    created_at: new Date().toISOString()
+                  });
+                }
+              });
+
+              setTable('inventory_items', items);
+              setTable('inventory_transactions', txs);
+            }
+
             maintenance.splice(index, 1);
             setTable('maintenance', maintenance);
-            logActivity(currentUsername, 'DELETE_MAINTENANCE', `تم حذف سجل الصيانة رقم #${id}`);
-            responseData = { message: 'Deleted successfully' };
+            return targetMaint;
+          });
+
+          if (txResult.success) {
+            logActivity(currentUsername, 'DELETE_MAINTENANCE', `تم حذف سجل الصيانة رقم #${id} وتحديث عداد الحصة والرصيد المخزني والمالي تلقائياً`);
+            responseData = { message: 'تم حذف سجل الصيانة واسترجاع المخزون وتحديث العداد بنجاح' };
           } else {
             status = 404;
-            responseData = { error: 'Record not found' };
+            responseData = { error: txResult.error };
           }
         }
         
@@ -2683,7 +3530,7 @@
           responseData = {
             message: `تم تنظيف السجلات المالية السابقة لتاريخ ${cutoffDate} بنجاح`,
             report,
-            preserved: ['cars', 'drivers', 'contracts', 'settings', 'car_documents']
+            preserved: ['cars', 'drivers', 'contracts', 'settings', 'car_documents', 'inventory_items']
           };
         }
 
@@ -3192,6 +4039,7 @@
       if (page.startsWith('invoice')) return 'invoices';
       if (page.startsWith('violation')) return 'violations';
       if (page.startsWith('maintenance')) return 'maintenance';
+      if (page.startsWith('inventory')) return 'inventory';
       if (page.startsWith('downtime')) return 'downtime';
       if (page.startsWith('treasury')) return 'treasury';
       if (page.startsWith('debt')) return 'reports';
@@ -3425,6 +4273,41 @@
     }
   };
 
+  // Multi-Tenant / White-Label Dynamic Company Settings Helper
+  function applyCompanyBranding() {
+    if (typeof document === 'undefined') return;
+    const s = getSystemSettings();
+    const companyName = s.company_name || 'مسارات';
+    const legalName = s.company_legal_name || companyName;
+    const subtitle = s.company_subtitle || 'نظام إدارة وتشغيل أسطول المركبات';
+
+    document.querySelectorAll('[data-company-name]').forEach(el => {
+      el.textContent = companyName;
+    });
+    document.querySelectorAll('[data-company-legal-name]').forEach(el => {
+      el.textContent = legalName;
+    });
+    document.querySelectorAll('[data-company-subtitle]').forEach(el => {
+      el.textContent = subtitle;
+    });
+    document.querySelectorAll('[data-company-address]').forEach(el => {
+      el.textContent = s.company_address || '';
+    });
+    document.querySelectorAll('[data-company-phone]').forEach(el => {
+      el.textContent = s.company_phone || '';
+    });
+
+    if (companyName !== 'مسارات' && document.title && document.title.includes('مسارات')) {
+      document.title = document.title.replace(/مسارات/g, companyName);
+    }
+  }
+
+  window.MasaratSettings = {
+    get: getSystemSettings,
+    applyBranding: applyCompanyBranding,
+    getCarOilQuotaStats: getCarOilQuotaStats
+  };
+
   // Expose module definitions and role generator
   window.MASARAT_MODULES = MASARAT_MODULES;
   window.MasaratAuth.MODULES = MASARAT_MODULES;
@@ -3447,6 +4330,7 @@
   // Global automatic execution on DOMContentLoaded
   if (typeof document !== 'undefined') {
     window.addEventListener('DOMContentLoaded', () => {
+      applyCompanyBranding();
       window.MasaratAuth.applyUIGuards();
     });
   }

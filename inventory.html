@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مسارات - إدارة مخزون الزيت والسيفون</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/tailwind.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            masarat: {
+              gold: '#F5B800',
+              hover: '#dfa700',
+              black: '#000000'
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      body { background: white !important; color: black !important; padding: 0 !important; }
+      .no-print, header, nav, .action-cell { display: none !important; }
+      #print-header { display: block !important; }
+      #print-footer { display: flex !important; }
+      .print-table { width: 100% !important; border-collapse: collapse !important; }
+      .print-table th, .print-table td {
+        border: 1px solid #000 !important;
+        padding: 7px 9px !important;
+        font-size: 11px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-16" data-module="inventory">
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-4 shadow-sm no-print">
+    <div class="flex items-center gap-3">
+      <img src="logo.png" alt="شعار المنشأة" class="h-10 w-auto object-contain">
+      <div class="flex flex-col">
+        <span class="text-xl font-black text-black tracking-wide flex items-center gap-1.5">
+          <span data-company-name>مسارات</span>
+          <span class="w-2 h-2 rounded-full bg-[#F5B800] inline-block"></span>
+        </span>
+        <span class="text-[10px] text-slate-500 font-bold -mt-1" data-company-subtitle>إدارة المخزون والصيانة الوقائية</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 flex-wrap">
+      <div id="masarat-user-badge"></div>
+      <a href="maintenance.html" class="bg-rose-600 text-white hover:bg-rose-700 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5">
+        <span>🔧</span>
+        <span>تسجيل صيانة وتغيير زيت</span>
+      </a>
+      <a href="index.html" class="bg-black text-white hover:bg-slate-800 px-5 py-2 rounded-xl text-xs font-bold transition-all shadow-sm">
+        الرئيسية
+      </a>
+    </div>
+  </header>
+
+  <div class="p-4 sm:p-6 lg:p-8 w-full max-w-full space-y-6 mt-2">
+
+    <!-- ترويسة الشاشة -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm no-print">
+      <div>
+        <h1 class="text-3xl font-black text-black flex items-center gap-2.5">
+          <span>🛢️</span>
+          <span>إدارة مخزون الزيت والسيفون</span>
+        </h1>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1">
+          متابعة الأرصدة الفورية للزيوت (حسب الماركة واللزوجة) والسيفونات، تسجيل التوريد الوارد، والخصم التلقائي عند صيانة المركبات
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="printInventoryReport()" data-permission="print" class="bg-slate-900 hover:bg-black text-white px-4 py-2.5 rounded-xl font-bold text-xs transition-all shadow flex items-center gap-1.5 cursor-pointer border border-slate-700">
+          <span>🖨️</span>
+          <span>طباعة كشف المخزون</span>
+        </button>
+
+        <button onclick="openRestockModal()" data-permission="create" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl font-black text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer">
+          <span>📥</span>
+          <span>توريد كمية واردة</span>
+        </button>
+
+        <button onclick="toggleNewItemForm(true)" data-permission="create" class="bg-[#F5B800] hover:bg-amber-400 active:scale-95 text-black px-5 py-2.5 rounded-xl font-black text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer border border-amber-400">
+          <span>+</span>
+          <span>تعريف صنف جديد</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ترويسة الطباعة الرسمية (تظهر عند الطباعة فقط) -->
+    <div id="print-header" class="hidden mb-6 border-b-2 border-black pb-4 text-right">
+      <div class="flex justify-between items-center mb-3">
+        <div class="flex items-center gap-3">
+          <img src="logo.png" alt="الشعار" style="height: 52px; width: auto; object-fit: contain;">
+          <div>
+            <h2 style="font-size: 19px; font-weight: 900; margin: 0; color: #000;" data-company-legal-name>مؤسسة مسارات لتأجير وتشغيل المركبات</h2>
+            <p style="font-size: 11px; margin: 2px 0 0 0; color: #444;"><span data-company-address>المملكة العربية السعودية</span> | تقرير جرد وأرصدة مخزون الزيوت والسيفونات</p>
+          </div>
+        </div>
+        <div style="text-align: left; font-size: 11px;">
+          <div><b>تاريخ التقرير:</b> <span id="print-timestamp">--</span></div>
+          <div><b>إجمالي الأصناف:</b> <span id="print-total-items" style="font-weight: bold;">0</span></div>
+        </div>
+      </div>
+      <div style="background-color: #F5B800; color: #000; padding: 6px 12px; font-size: 14px; font-weight: 900; text-align: center; border-radius: 4px;">
+        كشف الجرد الفعلي لمخزون الزيوت والسيفونات (فلاتر الزيت)
+      </div>
+    </div>
+
+    <!-- شريط تنبيهات النقص ونفاد المخزون -->
+    <div id="stock-alerts-banner" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 no-print">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0 font-black border border-rose-200">
+          ⚠️
+        </div>
+        <div class="flex-1">
+          <h3 class="text-sm font-black text-rose-900">تنبيه نقص ونفاد أصناف المخزون</h3>
+          <p class="text-xs text-rose-700 mt-0.5" id="stock-alerts-summary"></p>
+          <div id="stock-alerts-badges" class="flex flex-wrap gap-2 mt-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- بطاقات المؤشرات السريعة -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-slate-400 block">رصيد الزيوت المتوفر</span>
+          <span id="kpi-oil-qty" class="text-2xl font-black text-amber-600 mt-1 block">0</span>
+          <span id="kpi-oil-types" class="text-[11px] text-slate-500 font-bold">0 صنف زيت</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl border border-amber-200">
+          🛢️
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-slate-400 block">رصيد السيفونات المتوفر</span>
+          <span id="kpi-filter-qty" class="text-2xl font-black text-blue-600 mt-1 block">0</span>
+          <span id="kpi-filter-types" class="text-[11px] text-slate-500 font-bold">0 صنف سيفون</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl border border-blue-200">
+          ⚙️
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-slate-400 block">القيمة الشرائية للمخزون</span>
+          <span id="kpi-total-cost" class="text-2xl font-black text-emerald-600 mt-1 block">0 ر.س</span>
+          <span class="text-[11px] text-slate-500 font-bold">إجمالي الكميات × تكلفة الشراء</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl border border-emerald-200">
+          💰
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-slate-400 block">أصناف تحت حد التنبيه</span>
+          <span id="kpi-low-stock" class="text-2xl font-black text-rose-600 mt-1 block">0</span>
+          <span class="text-[11px] text-slate-500 font-bold">تتطلب إعادة توريد عاجل</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl border border-rose-200">
+          🔔
+        </div>
+      </div>
+    </div>
+
+    <!-- نموذج تعريف صنف جديد وتوريد رصيد افتتاحي -->
+    <div id="new-item-card" class="bg-white rounded-2xl shadow-md border-2 border-[#F5B800] p-6 no-print hidden">
+      <div class="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+            <span>➕</span>
+            <span>تعريف صنف جديد في المخزون (زيت أو سيفون)</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">أدخل بيانات الصنف وتكلفة الشراء وسعر الاحتساب في المديونية وحد التنبيه للنقص</p>
+        </div>
+        <button type="button" onclick="toggleNewItemForm(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="new-item-form" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم الصنف <span class="text-rose-500">*</span></label>
+            <input type="text" id="new_item_name" required placeholder="مثال: زيت محرك تخليقي كامل أو سيفون كامري أصلي" class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm font-bold">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">نوع الصنف <span class="text-rose-500">*</span></label>
+            <select id="new_item_type" required onchange="onNewItemTypeChange()" class="w-full border border-slate-200 p-3 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm font-bold">
+              <option value="oil">🛢️ زيت محرك</option>
+              <option value="filter">⚙️ سيفون (فلتر زيت)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الماركة / الشركة المصنعة</label>
+            <input type="text" id="new_brand" placeholder="مثال: تويوتا، بترومين، شل، كاسترول" class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" id="new_viscosity_label">درجة اللزوجة / العيار</label>
+            <input type="text" id="new_viscosity" placeholder="مثال: عيار ١٠-٤٠ أو ٥-٣٠" class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm text-center font-bold">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الكمية الواردة الحالية <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" min="0" required id="new_quantity" value="10" class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm text-center font-black">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">تكلفة الشراء للوحدة (ريال) <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" min="0" required id="new_purchase_cost" placeholder="مثال: 65" class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm text-center font-bold">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-emerald-800 mb-1">سعر البيع / الاحتساب في المديونية (ريال) <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" min="0" required id="new_sale_price" placeholder="مثال: 85" class="w-full border border-emerald-300 bg-emerald-50/40 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-center font-black text-emerald-900">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-amber-800 mb-1">حد التنبيه لنقص المخزون <span class="text-rose-500">*</span></label>
+            <input type="number" step="1" min="0" required id="new_min_alert" value="5" class="w-full border border-amber-200 bg-amber-50/40 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm text-center font-bold">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">وحدة القياس</label>
+            <input type="text" id="new_unit" value="عبوة" class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm text-center font-bold">
+          </div>
+
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المورد / ملاحظات التوريد (اختياري)</label>
+            <input type="text" id="new_notes" placeholder="مثال: توريد من موزع الجملة المعتمد..." class="w-full border border-slate-200 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5B800] text-sm">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-4 border-t border-slate-100">
+          <button type="submit" class="bg-[#F5B800] hover:bg-amber-400 text-black px-7 py-2.5 rounded-xl font-black text-xs shadow-md cursor-pointer transition-all">
+            حفظ الصنف واعتماد الرصيد ✓
+          </button>
+          <button type="button" onclick="toggleNewItemForm(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-2.5 rounded-xl font-bold text-xs cursor-pointer transition-all">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- تبويبات العرض -->
+    <div class="no-print flex bg-white p-2 rounded-2xl shadow-xs border border-slate-200/80 gap-2">
+      <button id="tab-items-btn" onclick="switchInventoryTab('items')" class="flex-1 py-3 px-4 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-[#F5B800] text-black shadow-xs cursor-pointer">
+        <span>📦</span>
+        <span>قائمة أصناف المخزون والأرصدة المتاحة</span>
+      </button>
+      <button id="tab-txs-btn" onclick="switchInventoryTab('txs')" class="flex-1 py-3 px-4 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-600 cursor-pointer">
+        <span>📑</span>
+        <span>سجل حركات التوريد والخصم التلقائي للصيانة</span>
+      </button>
+    </div>
+
+    <!-- التبويب الأول: جدول الأصناف -->
+    <div id="tab-items-panel" class="space-y-4">
+      <!-- شريط البحث والفلترة -->
+      <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs no-print">
+        <div class="relative flex-1 max-w-md">
+          <input type="text" id="inventory-search" oninput="renderInventoryTable()" placeholder="🔍 بحث باسم الصنف، الماركة، أو درجة اللزوجة..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#F5B800] bg-slate-50/50">
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setTypeFilter('all')" id="filter-btn-all" class="px-4 py-2 rounded-xl text-xs font-black bg-slate-900 text-white cursor-pointer transition-all">الكل</button>
+          <button onclick="setTypeFilter('oil')" id="filter-btn-oil" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition-all">🛢️ الزيوت</button>
+          <button onclick="setTypeFilter('filter')" id="filter-btn-filter" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition-all">⚙️ السيفونات</button>
+          <button onclick="setTypeFilter('low')" id="filter-btn-low" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition-all">⚠️ النواقص والمنتهي</button>
+        </div>
+      </div>
+
+      <!-- جدول الأصناف -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right print-table">
+            <thead class="bg-slate-100/90 text-slate-700 font-black text-xs border-b border-slate-200">
+              <tr>
+                <th class="p-3.5 text-center w-12 rounded-tr-xl">#</th>
+                <th class="p-3.5">اسم الصنف</th>
+                <th class="p-3.5 text-center">النوع</th>
+                <th class="p-3.5 text-center">الماركة / اللزوجة</th>
+                <th class="p-3.5 text-center">الرصيد المتاح حالياً</th>
+                <th class="p-3.5 text-center">حد التنبيه</th>
+                <th class="p-3.5 text-center">تكلفة الشراء</th>
+                <th class="p-3.5 text-center">سعر الاحتساب للمديونية</th>
+                <th class="p-3.5 text-center">حالة المخزون</th>
+                <th class="p-3.5 text-center rounded-tl-xl action-cell no-print">الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm font-semibold">
+              <tr><td colspan="10" class="text-center p-8 text-slate-400 font-bold">جاري تحميل بيانات المخزون...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- التبويب الثاني: سجل حركات التوريد والصرف -->
+    <div id="tab-txs-panel" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 no-print">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl font-black text-slate-900">سجل حركات المخزون (التوريد والخصم التلقائي)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">توثيق كامل لكافة الكميات الواردة والكميات المخصومة تلقائياً عند صيانة السيارات</p>
+        </div>
+        <button onclick="loadTransactions()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+          🔄 تحديث السجل
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-xs">
+          <thead class="bg-slate-900 text-white font-black">
+            <tr>
+              <th class="p-3 text-center w-12 rounded-tr-xl">#</th>
+              <th class="p-3">التاريخ</th>
+              <th class="p-3">الصنف</th>
+              <th class="p-3 text-center">نوع الحركة</th>
+              <th class="p-3 text-center">الكمية</th>
+              <th class="p-3 text-center">الرصيد قبل / بعد</th>
+              <th class="p-3">المركبة / السائق المرتبط</th>
+              <th class="p-3 rounded-tl-xl">البيان والملاحظات</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-tbody" class="divide-y divide-slate-100 font-semibold">
+            <tr><td colspan="8" class="text-center p-8 text-slate-400">لا توجد حركات مخزنية مسجلة بعد</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- تذييل الطباعة الرسمي -->
+    <div id="print-footer" class="hidden justify-between items-center mt-12 pt-6 border-t-2 border-black text-xs">
+      <div class="text-center w-48">
+        <div class="font-bold mb-8">أمين المستودع / مسؤول الصيانة</div>
+        <div class="border-b border-black"></div>
+        <div class="text-[10px] text-gray-500 mt-1">الاسم والتوقيع</div>
+      </div>
+      <div class="text-center">
+        <div class="font-bold text-xs"><span data-company-name>مسارات</span> © <span id="print-year">2026</span></div>
+        <div class="text-[10px] text-gray-500">كشف جرد مخزون صادر آلياً من النظام</div>
+      </div>
+      <div class="text-center w-48">
+        <div class="font-bold mb-8">اعتماد الإدارة المالية</div>
+        <div class="border-b border-black"></div>
+        <div class="text-[10px] text-gray-500 mt-1">الختم والتوقيع</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- نافذة توريد كمية واردة لصنف موجود -->
+  <div id="restock-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden no-print">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 border-2 border-emerald-500">
+      <div class="flex justify-between items-center pb-3 mb-5 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl border border-emerald-200">📥</div>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">توريد كمية واردة جديدة للمخزون</h3>
+            <p class="text-xs text-slate-500">إضافة كميات مشتراة إلى الرصيد الفعلي للصنف المختار</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeRestockModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="restock-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اختر الصنف المراد توريده <span class="text-rose-500">*</span></label>
+          <select id="restock_item_id" required onchange="onRestockItemSelect()" class="w-full border border-slate-200 p-3 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-bold">
+            <option value="">-- اختر الصنف من المخزون --</option>
+          </select>
+          <div id="restock_current_badge" class="hidden mt-2 p-2.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 flex justify-between items-center"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-emerald-800 mb-1">الكمية الواردة المضافة <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" min="0.01" required id="restock_quantity" placeholder="مثال: 20" class="w-full border-2 border-emerald-300 bg-emerald-50/40 p-2.5 rounded-xl text-center font-black text-base text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">تكلفة الشراء للوحدة (ريال)</label>
+            <input type="number" step="0.01" min="0" id="restock_purchase_cost" class="w-full border border-slate-200 p-2.5 rounded-xl text-center font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">سعر الاحتساب للمديونية</label>
+            <input type="number" step="0.01" min="0" id="restock_sale_price" class="w-full border border-slate-200 p-2.5 rounded-xl text-center font-bold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المورد / الجهة (اختياري)</label>
+            <input type="text" id="restock_supplier" placeholder="اسم المورد" class="w-full border border-slate-200 p-2.5 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم فاتورة التوريد / المرجع</label>
+            <input type="text" id="restock_ref" placeholder="رقم الفاتورة إن وجد" class="w-full border border-slate-200 p-2.5 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات التوريد</label>
+          <input type="text" id="restock_notes" placeholder="بيان أو ملاحظات إضافية..." class="w-full border border-slate-200 p-2.5 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <div class="flex gap-3 pt-3 border-t border-slate-100">
+          <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-black text-xs shadow-md cursor-pointer transition-all">
+            اعتماد التوريد وإضافة الكمية ✓
+          </button>
+          <button type="button" onclick="closeRestockModal()" class="px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-xs cursor-pointer">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل بيانات صنف -->
+  <div id="edit-item-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden no-print">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 border-2 border-[#F5B800]">
+      <div class="flex justify-between items-center pb-3 mb-5 border-b border-slate-100">
+        <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+          <span>✏️</span>
+          <span>تعديل بيانات وأسعار الصنف المخزني</span>
+        </h3>
+        <button type="button" onclick="closeEditItemModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="edit-item-form" class="space-y-4">
+        <input type="hidden" id="edit_item_id">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم الصنف <span class="text-rose-500">*</span></label>
+            <input type="text" id="edit_item_name" required class="w-full border border-slate-200 p-2.5 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#F5B800]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">النوع</label>
+            <select id="edit_item_type" class="w-full border border-slate-200 p-2.5 rounded-xl bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#F5B800]">
+              <option value="oil">زيت محرك</option>
+              <option value="filter">سيفون (فلتر زيت)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الماركة / الشركة</label>
+            <input type="text" id="edit_brand" class="w-full border border-slate-200 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5B800]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اللزوجة / الموديل</label>
+            <input type="text" id="edit_viscosity" class="w-full border border-slate-200 p-2.5 rounded-xl text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-[#F5B800]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الرصيد الفعلي المتاح</label>
+            <input type="number" step="0.01" min="0" required id="edit_quantity" class="w-full border border-slate-200 p-2.5 rounded-xl text-sm text-center font-black focus:outline-none focus:ring-2 focus:ring-[#F5B800]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">تكلفة الشراء (ريال)</label>
+            <input type="number" step="0.01" min="0" required id="edit_purchase_cost" class="w-full border border-slate-200 p-2.5 rounded-xl text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-[#F5B800]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emerald-800 mb-1">سعر الاحتساب في المديونية (ريال)</label>
+            <input type="number" step="0.01" min="0" required id="edit_sale_price" class="w-full border border-emerald-300 bg-emerald-50/40 p-2.5 rounded-xl text-sm text-center font-black text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-800 mb-1">حد التنبيه لنقص المخزون</label>
+            <input type="number" step="1" min="0" required id="edit_min_alert" class="w-full border border-amber-200 bg-amber-50/40 p-2.5 rounded-xl text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-[#F5B800]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">وحدة القياس</label>
+            <input type="text" id="edit_unit" class="w-full border border-slate-200 p-2.5 rounded-xl text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-[#F5B800]">
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-4 border-t border-slate-100">
+          <button type="submit" class="flex-1 bg-[#F5B800] hover:bg-amber-400 text-black py-3 rounded-xl font-black text-xs shadow-md cursor-pointer">
+            حفظ التعديلات ✓
+          </button>
+          <button type="button" onclick="closeEditItemModal()" class="px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 rounded-xl font-bold text-xs cursor-pointer">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let inventoryItems = [];
+    let inventoryTransactions = [];
+    let activeTypeFilter = 'all';
+
+    function toggleNewItemForm(show) {
+      const card = document.getElementById('new-item-card');
+      if (show) {
+        const s = window.MasaratSettings ? window.MasaratSettings.get() : {};
+        const typeVal = document.getElementById('new_item_type').value;
+        if (!document.getElementById('new_sale_price').value) {
+          document.getElementById('new_sale_price').value = typeVal === 'oil' ? (s.default_oil_sale_price || 85) : (s.default_filter_sale_price || 35);
+        }
+        card.classList.remove('hidden');
+        card.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        card.classList.add('hidden');
+        document.getElementById('new-item-form').reset();
+      }
+    }
+
+    function onNewItemTypeChange() {
+      const t = document.getElementById('new_item_type').value;
+      const unitInput = document.getElementById('new_unit');
+      const viscLabel = document.getElementById('new_viscosity_label');
+      const viscInput = document.getElementById('new_viscosity');
+      const s = window.MasaratSettings ? window.MasaratSettings.get() : {};
+      if (t === 'oil') {
+        unitInput.value = 'عبوة';
+        viscLabel.textContent = 'درجة اللزوجة / العيار';
+        viscInput.placeholder = 'مثال: عيار ١٠-٤٠ أو ٥-٣٠';
+        document.getElementById('new_sale_price').value = s.default_oil_sale_price || 85;
+      } else {
+        unitInput.value = 'حبة';
+        viscLabel.textContent = 'رقم الموديل / الفئة المتوافقة';
+        viscInput.placeholder = 'مثال: كامري / إلنترا';
+        document.getElementById('new_sale_price').value = s.default_filter_sale_price || 35;
+      }
+    }
+
+    function switchInventoryTab(tab) {
+      const itemsPanel = document.getElementById('tab-items-panel');
+      const txsPanel = document.getElementById('tab-txs-panel');
+      const itemsBtn = document.getElementById('tab-items-btn');
+      const txsBtn = document.getElementById('tab-txs-btn');
+
+      if (tab === 'txs') {
+        itemsPanel.classList.add('hidden');
+        txsPanel.classList.remove('hidden');
+        txsBtn.className = 'flex-1 py-3 px-4 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-[#F5B800] text-black shadow-xs cursor-pointer';
+        itemsBtn.className = 'flex-1 py-3 px-4 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-600 cursor-pointer';
+        loadTransactions();
+      } else {
+        txsPanel.classList.add('hidden');
+        itemsPanel.classList.remove('hidden');
+        itemsBtn.className = 'flex-1 py-3 px-4 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-[#F5B800] text-black shadow-xs cursor-pointer';
+        txsBtn.className = 'flex-1 py-3 px-4 rounded-xl font-black text-xs sm:text-sm transition-all flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-600 cursor-pointer';
+      }
+    }
+
+    function setTypeFilter(filter) {
+      activeTypeFilter = filter;
+      ['all', 'oil', 'filter', 'low'].forEach(key => {
+        const btn = document.getElementById('filter-btn-' + key);
+        if (!btn) return;
+        if (key === filter) {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-slate-900 text-white cursor-pointer transition-all';
+        } else if (key === 'low') {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition-all';
+        } else {
+          btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition-all';
+        }
+      });
+      renderInventoryTable();
+    }
+
+    async function loadInventory() {
+      try {
+        const res = await fetch('/api/inventory');
+        inventoryItems = await res.json();
+        updateKPIsAndAlerts();
+        renderInventoryTable();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('inventory-tbody').innerHTML = `<tr><td colspan="10" class="text-center p-8 text-rose-600 font-bold">حدث خطأ أثناء تحميل بيانات المخزون</td></tr>`;
+      }
+    }
+
+    function updateKPIsAndAlerts() {
+      const oils = inventoryItems.filter(i => i.item_type === 'oil');
+      const filters = inventoryItems.filter(i => i.item_type === 'filter');
+      const oilQty = oils.reduce((s, i) => s + parseFloat(i.quantity || 0), 0);
+      const filterQty = filters.reduce((s, i) => s + parseFloat(i.quantity || 0), 0);
+      const totalValue = inventoryItems.reduce((s, i) => s + (parseFloat(i.quantity || 0) * parseFloat(i.purchase_cost || 0)), 0);
+      const lowOrOut = inventoryItems.filter(i => i.is_out_of_stock || i.is_low_stock);
+
+      document.getElementById('kpi-oil-qty').textContent = `${oilQty} عبوة`;
+      document.getElementById('kpi-oil-types').textContent = `${oils.length} صنف زيت مسجل`;
+      document.getElementById('kpi-filter-qty').textContent = `${filterQty} حبة`;
+      document.getElementById('kpi-filter-types').textContent = `${filters.length} صنف سيفون مسجل`;
+      document.getElementById('kpi-total-cost').textContent = `${totalValue.toLocaleString('ar-SA', { maximumFractionDigits: 2 })} ر.س`;
+      document.getElementById('kpi-low-stock').textContent = lowOrOut.length;
+
+      const banner = document.getElementById('stock-alerts-banner');
+      if (lowOrOut.length > 0) {
+        banner.classList.remove('hidden');
+        const outCount = lowOrOut.filter(i => i.is_out_of_stock).length;
+        const lowCount = lowOrOut.filter(i => i.is_low_stock && !i.is_out_of_stock).length;
+        document.getElementById('stock-alerts-summary').textContent =
+          `يوجد حالياً (${outCount}) صنف نافد تماماً برصيد صفر، و(${lowCount}) صنف وصل إلى حد التنبيه الأدنى أو أقل:`;
+        document.getElementById('stock-alerts-badges').innerHTML = lowOrOut.map(i => `
+          <button onclick="openRestockModal(${i.id})" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-black cursor-pointer transition-all ${i.is_out_of_stock ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">
+            <span>${i.is_out_of_stock ? '⛔ نافد (0)' : `⚠️ متبقٍ ${i.quantity}`}</span>
+            <span>— ${i.item_name}</span>
+            <span class="underline mr-1">+ توريد الآن</span>
+          </button>
+        `).join('');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderInventoryTable() {
+      const q = (document.getElementById('inventory-search').value || '').trim().toLowerCase();
+      const tbody = document.getElementById('inventory-tbody');
+
+      const filtered = inventoryItems.filter(item => {
+        if (activeTypeFilter === 'oil' && item.item_type !== 'oil') return false;
+        if (activeTypeFilter === 'filter' && item.item_type !== 'filter') return false;
+        if (activeTypeFilter === 'low' && !item.is_out_of_stock && !item.is_low_stock) return false;
+        if (!q) return true;
+        return (
+          (item.item_name || '').toLowerCase().includes(q) ||
+          (item.brand || '').toLowerCase().includes(q) ||
+          (item.viscosity || '').toLowerCase().includes(q)
+        );
+      });
+
+      document.getElementById('print-total-items').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center p-8 text-slate-400 font-bold">لا توجد أصناف مطابقة في المخزون حالياً</td></tr>`;
+        return;
+      }
+
+      const canEdit = window.MasaratAuth ? window.MasaratAuth.hasPermission('inventory', 'edit') : true;
+      const canCreate = window.MasaratAuth ? window.MasaratAuth.hasPermission('inventory', 'create') : true;
+      const canDelete = window.MasaratAuth ? window.MasaratAuth.hasPermission('inventory', 'delete') : true;
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const typeBadge = item.item_type === 'oil'
+          ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-lg text-xs font-black">🛢️ زيت</span>`
+          : `<span class="bg-blue-100 text-blue-900 border border-blue-200 px-2.5 py-0.5 rounded-lg text-xs font-black">⚙️ سيفون</span>`;
+
+        let statusBadge = `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full text-xs font-black">متوفر</span>`;
+        if (item.is_out_of_stock) {
+          statusBadge = `<span class="bg-rose-600 text-white px-2.5 py-1 rounded-full text-xs font-black">نفدت الكمية (صفر)</span>`;
+        } else if (item.is_low_stock) {
+          statusBadge = `<span class="bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-black">قارب على النفاد</span>`;
+        }
+
+        const brandVisc = [item.brand, item.viscosity].filter(Boolean).join(' • ') || '—';
+
+        return `
+          <tr class="hover:bg-amber-50/30 transition-colors ${item.is_out_of_stock ? 'bg-rose-50/50' : ''}">
+            <td class="p-3.5 text-center font-mono text-slate-500">${idx + 1}</td>
+            <td class="p-3.5 font-black text-slate-900">${item.item_name}</td>
+            <td class="p-3.5 text-center">${typeBadge}</td>
+            <td class="p-3.5 text-center text-slate-600 font-bold">${brandVisc}</td>
+            <td class="p-3.5 text-center">
+              <span class="text-base font-black ${item.is_out_of_stock ? 'text-rose-600' : (item.is_low_stock ? 'text-amber-700' : 'text-slate-900')}">
+                ${item.quantity}
+              </span>
+              <span class="text-xs text-slate-400 mr-1">${item.unit || (item.item_type === 'oil' ? 'عبوة' : 'حبة')}</span>
+            </td>
+            <td class="p-3.5 text-center font-bold text-slate-500">${item.min_stock_alert}</td>
+            <td class="p-3.5 text-center font-bold text-slate-700">${Number(item.purchase_cost).toLocaleString('ar-SA')} ر.س</td>
+            <td class="p-3.5 text-center font-black text-emerald-700">${Number(item.sale_price).toLocaleString('ar-SA')} ر.س</td>
+            <td class="p-3.5 text-center">${statusBadge}</td>
+            <td class="p-3.5 text-center action-cell no-print">
+              <div class="flex items-center justify-center gap-1.5">
+                ${canCreate ? `
+                  <button onclick="openRestockModal(${item.id})" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-black cursor-pointer transition-all">
+                    + توريد
+                  </button>
+                ` : ''}
+                ${canEdit ? `
+                  <button onclick="openEditItemModal(${item.id})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all">
+                    تعديل
+                  </button>
+                ` : ''}
+                ${canDelete ? `
+                  <button onclick="deleteInventoryItem(${item.id})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all">
+                    حذف
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadTransactions() {
+      const tbody = document.getElementById('transactions-tbody');
+      try {
+        const res = await fetch('/api/inventory/transactions');
+        inventoryTransactions = await res.json();
+        if (!inventoryTransactions || inventoryTransactions.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="text-center p-8 text-slate-400 font-bold">لا توجد حركات توريد أو خصم مسجلة حتى الآن</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = inventoryTransactions.map((t, idx) => {
+          const isSupply = t.transaction_type === 'supply' || t.transaction_type === 'reversal';
+          const badge = isSupply
+            ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-black text-[11px]">📥 ${t.transaction_type_label || 'توريد وارد'}</span>`
+            : (t.transaction_type === 'maintenance_deduction'
+              ? `<span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full font-black text-[11px]">🔧 ${t.transaction_type_label || 'خصم صيانة تلقائي'}</span>`
+              : `<span class="bg-slate-200 text-slate-800 px-2.5 py-0.5 rounded-full font-bold text-[11px]">⚖️ ${t.transaction_type_label || 'تعديل رصيد'}</span>`);
+
+          const sign = t.transaction_type === 'maintenance_deduction' ? '-' : '+';
+          const qtyColor = t.transaction_type === 'maintenance_deduction' ? 'text-rose-600' : 'text-emerald-600';
+          const carAndDriver = t.car_label && t.car_label !== '—'
+            ? `${t.car_label}${t.driver_name && t.driver_name !== '—' ? ` (${t.driver_name})` : ''}`
+            : (t.supplier_name ? `المورد: ${t.supplier_name}` : '—');
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 text-center font-mono text-slate-400">${idx + 1}</td>
+              <td class="p-3 font-mono text-slate-700">${t.transaction_date || '--'}</td>
+              <td class="p-3 font-black text-slate-900">${t.item_name} <span class="text-[10px] text-slate-400">(${t.item_type_label})</span></td>
+              <td class="p-3 text-center">${badge}</td>
+              <td class="p-3 text-center font-black ${qtyColor}">${sign}${Math.abs(parseFloat(t.quantity || 0))}</td>
+              <td class="p-3 text-center font-mono text-slate-600">${t.quantity_before} ← <strong class="text-slate-900">${t.quantity_after}</strong></td>
+              <td class="p-3 text-slate-700 font-bold">${carAndDriver}</td>
+              <td class="p-3 text-slate-500">${t.notes || '—'}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // إضافة صنف جديد
+    document.getElementById('new-item-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        item_name: document.getElementById('new_item_name').value.trim(),
+        item_type: document.getElementById('new_item_type').value,
+        brand: document.getElementById('new_brand').value.trim(),
+        viscosity: document.getElementById('new_viscosity').value.trim(),
+        quantity: parseFloat(document.getElementById('new_quantity').value || 0),
+        purchase_cost: parseFloat(document.getElementById('new_purchase_cost').value || 0),
+        sale_price: parseFloat(document.getElementById('new_sale_price').value || 0),
+        min_stock_alert: parseFloat(document.getElementById('new_min_alert').value || 5),
+        unit: document.getElementById('new_unit').value.trim() || 'عبوة',
+        notes: document.getElementById('new_notes').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/inventory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert(data.message || 'تمت إضافة الصنف بنجاح');
+          toggleNewItemForm(false);
+          loadInventory();
+        } else {
+          alert('تعذر الحفظ: ' + (data.error || 'خطأ غير معروف'));
+        }
+      } catch (err) {
+        alert('حدث خطأ أثناء حفظ الصنف');
+      }
+    });
+
+    // نافذة التوريد
+    window.openRestockModal = function(preselectedId = null) {
+      const select = document.getElementById('restock_item_id');
+      select.innerHTML = `<option value="">-- اختر الصنف من المخزون --</option>` +
+        inventoryItems.map(i => `<option value="${i.id}">${i.item_type === 'oil' ? '🛢️ زيت:' : '⚙️ سيفون:'} ${i.item_name} (المتوفر حالياً: ${i.quantity} ${i.unit || ''})</option>`).join('');
+
+      document.getElementById('restock-form').reset();
+      document.getElementById('restock_current_badge').classList.add('hidden');
+
+      if (preselectedId) {
+        select.value = String(preselectedId);
+        onRestockItemSelect();
+      }
+      document.getElementById('restock-modal').classList.remove('hidden');
+    };
+
+    window.closeRestockModal = function() {
+      document.getElementById('restock-modal').classList.add('hidden');
+    };
+
+    window.onRestockItemSelect = function() {
+      const id = parseInt(document.getElementById('restock_item_id').value, 10);
+      const badge = document.getElementById('restock_current_badge');
+      const item = inventoryItems.find(i => i.id === id);
+      if (!item) {
+        badge.classList.add('hidden');
+        return;
+      }
+      document.getElementById('restock_purchase_cost').value = item.purchase_cost;
+      document.getElementById('restock_sale_price').value = item.sale_price;
+      badge.classList.remove('hidden');
+      badge.innerHTML = `
+        <span>الرصيد الحالي قبل التوريد: <strong class="text-slate-950">${item.quantity} ${item.unit || ''}</strong></span>
+        <span>حد التنبيه: <strong>${item.min_stock_alert}</strong></span>
+      `;
+    };
+
+    document.getElementById('restock-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        item_id: parseInt(document.getElementById('restock_item_id').value, 10),
+        quantity: parseFloat(document.getElementById('restock_quantity').value || 0),
+        purchase_cost: document.getElementById('restock_purchase_cost').value,
+        sale_price: document.getElementById('restock_sale_price').value,
+        supplier_name: document.getElementById('restock_supplier').value.trim(),
+        reference_number: document.getElementById('restock_ref').value.trim(),
+        notes: document.getElementById('restock_notes').value.trim()
+      };
+
+      try {
+        const res = await fetch('/api/inventory/restock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert(data.message || 'تم توريد الكمية بنجاح');
+          closeRestockModal();
+          loadInventory();
+          if (!document.getElementById('tab-txs-panel').classList.contains('hidden')) {
+            loadTransactions();
+          }
+        } else {
+          alert('تعذر التوريد: ' + (data.error || 'خطأ غير معروف'));
+        }
+      } catch (err) {
+        alert('حدث خطأ أثناء تنفيذ عملية التوريد');
+      }
+    });
+
+    // تعديل الصنف
+    window.openEditItemModal = function(id) {
+      const item = inventoryItems.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('edit_item_id').value = item.id;
+      document.getElementById('edit_item_name').value = item.item_name || '';
+      document.getElementById('edit_item_type').value = item.item_type || 'oil';
+      document.getElementById('edit_brand').value = item.brand || '';
+      document.getElementById('edit_viscosity').value = item.viscosity || '';
+      document.getElementById('edit_quantity').value = item.quantity;
+      document.getElementById('edit_purchase_cost').value = item.purchase_cost;
+      document.getElementById('edit_sale_price').value = item.sale_price;
+      document.getElementById('edit_min_alert').value = item.min_stock_alert;
+      document.getElementById('edit_unit').value = item.unit || (item.item_type === 'oil' ? 'عبوة' : 'حبة');
+      document.getElementById('edit-item-modal').classList.remove('hidden');
+    };
+
+    window.closeEditItemModal = function() {
+      document.getElementById('edit-item-modal').classList.add('hidden');
+    };
+
+    document.getElementById('edit-item-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('edit_item_id').value, 10);
+      const payload = {
+        item_name: document.getElementById('edit_item_name').value.trim(),
+        item_type: document.getElementById('edit_item_type').value,
+        brand: document.getElementById('edit_brand').value.trim(),
+        viscosity: document.getElementById('edit_viscosity').value.trim(),
+        quantity: parseFloat(document.getElementById('edit_quantity').value || 0),
+        purchase_cost: parseFloat(document.getElementById('edit_purchase_cost').value || 0),
+        sale_price: parseFloat(document.getElementById('edit_sale_price').value || 0),
+        min_stock_alert: parseFloat(document.getElementById('edit_min_alert').value || 0),
+        unit: document.getElementById('edit_unit').value.trim()
+      };
+
+      try {
+        const res = await fetch(`/api/inventory/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          closeEditItemModal();
+          loadInventory();
+        } else {
+          alert('تعذر التحديث: ' + (data.error || 'خطأ غير معروف'));
+        }
+      } catch (err) {
+        alert('حدث خطأ أثناء تحديث بيانات الصنف');
+      }
+    });
+
+    window.deleteInventoryItem = async function(id) {
+      const item = inventoryItems.find(i => i.id === id);
+      if (!item) return;
+      if (!confirm(`هل أنت متأكد من حذف الصنف "${item.item_name}" من قائمة المخزون؟`)) return;
+      try {
+        const res = await fetch(`/api/inventory/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          loadInventory();
+        } else {
+          const data = await res.json();
+          alert('تعذر الحذف: ' + (data.error || 'خطأ غير معروف'));
+        }
+      } catch (err) {
+        alert('حدث خطأ أثناء حذف الصنف');
+      }
+    };
+
+    function printInventoryReport() {
+      switchInventoryTab('items');
+      const now = new Date();
+      document.getElementById('print-timestamp').textContent = `${now.toLocaleDateString('ar-SA')} - ${now.toLocaleTimeString('ar-SA')}`;
+      document.getElementById('print-year').textContent = now.getFullYear();
+      window.print();
+    }
+
+    loadInventory();
+  </script>
+</body>
+</html>
